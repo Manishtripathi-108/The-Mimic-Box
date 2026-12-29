@@ -157,51 +157,135 @@ export const getSongStation = async (id: string) => {
     const encodedSongId = JSON.stringify([encodeURIComponent(id)]);
 
     const [error, response] = await safeAwait(
-        saavnConfig.get<{ stationid: string }>(SAAVN_ROUTES.SONG.STATION, {
+        saavnConfig.get<{ stationid: string }>('/', {
             params: {
                 entity_id: encodedSongId,
                 entity_type: 'queue',
                 ctx: 'android',
+                __call: SAAVN_ROUTES.SONG.STATION,
             },
         })
     );
 
-    return error || !response
+    return error || !response?.data?.stationid
         ? createError('Failed to fetch song station', { error })
         : createSuccess('Song station fetched successfully!', response.data.stationid);
 };
 
-export const getSongSuggestions = async ({ id, limit }: { id: string; limit: number }) => {
-    const stationsRes = await getSongStation(id);
+export const getRelatedSongs = async ({ id, by = 'artist', limit = 10 }: { id: string; by?: 'artist' | 'actor'; limit?: number }) => {
+    const [songError, songResponse] = await safeAwait(
+        saavnConfig.get<{ songs: T_SaavnSongAPIResponse[] }>('/', {
+            params: { pids: id, __call: SAAVN_ROUTES.SONG.ID },
+        })
+    );
 
-    if (!stationsRes.success) return stationsRes;
+    const rawSong = songResponse?.data?.songs?.[0];
+    if (songError || !rawSong) {
+        return createError('Failed to fetch song details for related songs', { error: songError });
+    }
+
+    const language = rawSong.language || 'hindi';
+
+    if (by === 'actor') {
+        const actorIds =
+            rawSong.more_info?.artistMap?.artists
+                ?.filter((a) => a.role === 'starring')
+                .map((a) => a.id)
+                .filter(Boolean) || [];
+
+        if (!actorIds.length) {
+            return createNotFound('No related actor songs found');
+        }
+
+        const [error, response] = await safeAwait(
+            saavnConfig.get<T_SaavnSongAPIResponse[]>('/', {
+                params: {
+                    actor_ids: actorIds.join(','),
+                    song_id: id,
+                    language,
+                    __call: SAAVN_ROUTES.SEARCH.ACTOR_OTHER_TOP_SONGS,
+                },
+            })
+        );
+
+        if (error || !Array.isArray(response?.data) || response.data.length === 0) {
+            return createError('Failed to fetch related songs', { error });
+        }
+
+        return createSuccess('Related songs fetched successfully!', response.data.slice(0, limit).map(createSongPayload));
+    }
+
+    const artistIds = rawSong.more_info?.artistMap?.primary_artists?.map((a) => a.id).filter(Boolean) || [];
+    if (!artistIds.length) {
+        return createNotFound('No related artist songs found');
+    }
 
     const [error, response] = await safeAwait(
-        saavnConfig.get<T_SaavnSongSuggestionAPIResponse>(SAAVN_ROUTES.SONG.SUGGESTIONS, {
+        saavnConfig.get<T_SaavnSongAPIResponse[]>('/', {
             params: {
-                stationid: stationsRes.payload,
-                k: limit,
-                ctx: 'android',
+                artist_ids: artistIds.join(','),
+                song_id: id,
+                language,
+                __call: SAAVN_ROUTES.SEARCH.ARTIST_OTHER_TOP_SONGS,
             },
         })
     );
 
-    if (error || !response?.data) {
-        return createError('Failed to fetch song suggestions', { error });
+    if (error || !Array.isArray(response?.data) || response.data.length === 0) {
+        return createError('Failed to fetch related songs', { error });
     }
 
-    const rawSuggestions = Object.values(response.data);
-    const suggestions = rawSuggestions
-        .map((entry) => {
-            if (typeof entry === 'object' && entry.song) {
-                return createSongPayload(entry.song);
-            }
-            return null;
-        })
-        .filter((s) => s !== null)
-        .slice(0, limit);
+    return createSuccess('Related songs fetched successfully!', response.data.slice(0, limit).map(createSongPayload));
+};
 
-    return createSuccess('Song suggestions fetched successfully!', suggestions);
+export const getSongSuggestions = async ({ id, limit }: { id: string; limit: number }) => {
+    // 1. Try JioSaavn web radio station suggestions
+    const stationsRes = await getSongStation(id);
+    if (stationsRes.success) {
+        const [error, response] = await safeAwait(
+            saavnConfig.get<T_SaavnSongSuggestionAPIResponse>('/', {
+                params: {
+                    stationid: stationsRes.payload,
+                    k: limit,
+                    ctx: 'android',
+                    __call: SAAVN_ROUTES.SONG.SUGGESTIONS,
+                },
+            })
+        );
+
+        if (!error && response?.data) {
+            const suggestions = Object.values(response.data)
+                .map((entry) => {
+                    if (entry && typeof entry === 'object' && 'song' in entry && entry.song) {
+                        return createSongPayload(entry.song);
+                    }
+                    return null;
+                })
+                .filter((s): s is T_SaavnSong => s !== null)
+                .slice(0, limit);
+
+            if (suggestions.length > 0) {
+                return createSuccess('Song suggestions fetched successfully!', suggestions);
+            }
+        }
+    }
+
+    // 2. Fallback to JioSaavn song recommendations (reco.getreco)
+    const [recoError, recoResponse] = await safeAwait(
+        saavnConfig.get<T_SaavnSongAPIResponse[]>('/', {
+            params: {
+                pid: id,
+                __call: SAAVN_ROUTES.SONG.RECO,
+            },
+        })
+    );
+
+    if (!recoError && Array.isArray(recoResponse?.data) && recoResponse.data.length > 0) {
+        return createSuccess('Song suggestions fetched successfully!', recoResponse.data.slice(0, limit).map(createSongPayload));
+    }
+
+    // 3. Fallback to primary artist's other top songs
+    return await getRelatedSongs({ id, by: 'artist', limit });
 };
 
 export const getSongLyrics = async (id: string) => {
@@ -378,6 +462,7 @@ const saavnApi = {
     getSongByIds,
     getSongByLink,
     getSongStation,
+    getRelatedSongs,
     getSongSuggestions,
     getSongLyrics,
 

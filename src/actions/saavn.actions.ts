@@ -103,13 +103,23 @@ export const saavnGetSongDetailsByLink = async (link: string) => {
 };
 
 /**
- * Get song suggestions based on a song ID.
+ * Get song suggestions based on a song ID (webradio -> reco -> artist top songs fallback).
  * @example
  * const result = await saavnGetSongSuggestions('abc123');
  */
 export const saavnGetSongSuggestions = async (id: string, limit = 10) => {
     if (!id) return createValidationError('ID is required');
     return await saavnApi.getSongSuggestions({ id, limit });
+};
+
+/**
+ * Get related songs by primary artists or starring actors.
+ * @example
+ * const result = await saavnGetRelatedSongs('abc123', 'artist', 12);
+ */
+export const saavnGetRelatedSongs = async (id: string, by: 'artist' | 'actor' = 'artist', limit = 12) => {
+    if (!id) return createValidationError('ID is required');
+    return await saavnApi.getRelatedSongs({ id, by, limit });
 };
 
 /**
