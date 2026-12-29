@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { motion } from 'motion/react';
 import toast from 'react-hot-toast';
@@ -12,8 +12,8 @@ import { Button } from '@/components/ui/Button';
 import Icon from '@/components/ui/Icon';
 import APP_ROUTES from '@/constants/routes/app.routes';
 import { useAudioPlayerContext } from '@/contexts/AudioPlayer.context';
-import { T_AudioPlayerTrack } from '@/lib/types/client.types';
 import { T_SaavnSong } from '@/lib/types/saavn/song.types';
+import { saavnSongToPlayerTrack } from '@/lib/utils/audio.cleint.utils';
 
 type Mode = 'suggestions' | 'artist' | 'actor';
 
@@ -23,32 +23,31 @@ const MODES: { key: Mode; label: string }[] = [
     { key: 'actor', label: 'By Actor' },
 ];
 
-const toPlayerTrack = (song: T_SaavnSong): T_AudioPlayerTrack => ({
-    id: song.id,
-    title: song.name,
-    artists: song.artists?.primary?.map((a) => a.name).join(', ') || 'Unknown Artist',
-    album: song.album?.name || 'Unknown Album',
-    year: song.year || '',
-    duration: song.duration || 0,
-    covers: song.image?.map((img) => ({ quality: img.quality, url: img.url })) || [],
-    urls: song.downloadUrl?.map((u) => ({ quality: u.quality, url: u.url })) || [],
-});
-
 const MusicSongSuggestions = ({ trackId, limit = 12 }: { trackId: string; limit?: number }) => {
     const [mode, setMode] = useState<Mode>('suggestions');
-    const [cache, setCache] = useState<Partial<Record<Mode, T_SaavnSong[]>>>({});
+    const [songs, setSongs] = useState<T_SaavnSong[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const { addToQueue } = useAudioPlayerContext();
 
-    useEffect(() => {
-        setCache({});
-        setMode('suggestions');
-    }, [trackId]);
+    const cacheRef = useRef<Partial<Record<Mode, T_SaavnSong[]>>>({});
+    const prevTrackIdRef = useRef(trackId);
 
     useEffect(() => {
-        const cached = cache[mode];
+        let activeMode = mode;
+        if (prevTrackIdRef.current !== trackId) {
+            prevTrackIdRef.current = trackId;
+            cacheRef.current = {};
+            if (mode !== 'suggestions') {
+                setMode('suggestions');
+                return;
+            }
+            activeMode = 'suggestions';
+        }
+
+        const cached = cacheRef.current[activeMode];
         if (cached) {
+            setSongs(cached);
             setLoading(false);
             setError(null);
             return;
@@ -58,20 +57,26 @@ const MusicSongSuggestions = ({ trackId, limit = 12 }: { trackId: string; limit?
         setLoading(true);
         setError(null);
 
-        const request = mode === 'suggestions' ? saavnGetSongSuggestions(trackId, limit) : saavnGetRelatedSongs(trackId, mode, limit);
+        const request =
+            activeMode === 'suggestions' ? saavnGetSongSuggestions(trackId, limit) : saavnGetRelatedSongs(trackId, activeMode, limit);
 
         request
             .then((res) => {
                 if (cancelled) return;
                 if (res.success && Array.isArray(res.payload)) {
                     const filtered = res.payload.filter((s) => s.id !== trackId);
-                    setCache((prev) => ({ ...prev, [mode]: filtered }));
+                    cacheRef.current[activeMode] = filtered;
+                    setSongs(filtered);
                 } else {
+                    setSongs([]);
                     setError(res.message || 'Could not load related songs.');
                 }
             })
             .catch(() => {
-                if (!cancelled) setError('Could not load related songs.');
+                if (!cancelled) {
+                    setSongs([]);
+                    setError('Could not load related songs.');
+                }
             })
             .finally(() => {
                 if (!cancelled) setLoading(false);
@@ -80,12 +85,10 @@ const MusicSongSuggestions = ({ trackId, limit = 12 }: { trackId: string; limit?
         return () => {
             cancelled = true;
         };
-    }, [trackId, limit, mode, cache]);
-
-    const songs = cache[mode] ?? [];
+    }, [trackId, limit, mode]);
 
     const handleQueueAll = () => {
-        const playable = songs.filter((s) => s.downloadUrl?.length).map(toPlayerTrack);
+        const playable = songs.filter((s) => s.downloadUrl?.length).map(saavnSongToPlayerTrack);
         if (!playable.length) {
             toast.error('No playable songs available.');
             return;

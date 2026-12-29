@@ -5,8 +5,21 @@ import API_ROUTES from '@/constants/routes/api.routes';
 import { T_AudioFile, T_AudioPlayerTrack, T_AudioSourceContext } from '@/lib/types/client.types';
 import { T_ITunesTrack } from '@/lib/types/iTunes/normalized.types';
 import { T_SuccessResponseOutput } from '@/lib/types/response.types';
+import { T_SaavnSong } from '@/lib/types/saavn/song.types';
 
 export const buildAudioCacheKey = (context: T_AudioSourceContext) => `${context.source}:${context.type}:${context.id}`;
+
+export const saavnSongToPlayerTrack = (song: T_SaavnSong): T_AudioPlayerTrack => ({
+    id: song.id,
+    title: song.name,
+    artists: song.artists?.primary?.map((a) => a.name).join(', ') || 'Unknown Artist',
+    album: song.album?.name || 'Unknown Album',
+    year: song.year || '',
+    duration: song.duration || 0,
+    language: song.language,
+    covers: song.image?.map((img) => ({ quality: img.quality, url: img.url })) || [],
+    urls: song.downloadUrl?.map((u) => ({ quality: u.quality, url: u.url })) || [],
+});
 
 export const buildAudioFileFromTrack = (track: T_AudioPlayerTrack, quality: string): T_AudioFile | null => {
     const url = track.urls.find((u) => u.quality === quality);

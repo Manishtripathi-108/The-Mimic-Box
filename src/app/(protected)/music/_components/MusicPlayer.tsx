@@ -19,10 +19,10 @@ const MusicQueue = dynamic(() => import('@/app/(protected)/music/_components/Mus
 const MusicLyricsCard = dynamic(() => import('@/app/(protected)/music/_components/MusicLyricsCard'), { ssr: false });
 
 const MusicPlayer = ({ className, onClose }: { className?: string; onClose: () => void }) => {
-    const lyricsOverlay = useHistoryOverlay('player-lyrics', { hash: 'player-lyrics' });
-    const queueOverlay = useHistoryOverlay('player-queue', { hash: 'player-queue' });
-    const downloadOverlay = useHistoryOverlay('player-download', { hash: 'player-download' });
-    const infoOverlay = useHistoryOverlay('player-info', { hash: 'player-info' });
+    const lyricsOverlay = useHistoryOverlay('player-lyrics', { hash: 'player-lyrics', lockScroll: true });
+    const queueOverlay = useHistoryOverlay('player-queue', { hash: 'player-queue', lockScroll: true });
+    const downloadOverlay = useHistoryOverlay('player-download', { hash: 'player-download', lockScroll: true });
+    const infoOverlay = useHistoryOverlay('player-info', { hash: 'player-info', lockScroll: true });
 
     const {
         currentTrack,
@@ -48,7 +48,10 @@ const MusicPlayer = ({ className, onClose }: { className?: string; onClose: () =
     return (
         <section
             aria-label="Music Player"
-            className={cn('bg-primary text-text-secondary fixed inset-0 z-100 mx-auto flex h-dvh w-full flex-col sm:z-70', className)}>
+            className={cn(
+                'bg-primary text-text-secondary fixed inset-0 z-100 mx-auto flex h-dvh w-full flex-col overflow-hidden overscroll-contain sm:z-70',
+                className
+            )}>
             {/* Header */}
             <header className="bg-secondary relative flex items-center justify-between p-4">
                 <Button className="rounded-xl" icon="leftArrow" aria-label="Go Back" onClick={onClose} />

@@ -4,10 +4,14 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useReducer,
 
 import toast from 'react-hot-toast';
 
+import { saavnGetRelatedSongs, saavnGetSongSuggestions } from '@/actions/saavn.actions';
 import useKeyboardControls from '@/hooks/useKeyboardControls.hook';
 import useMediaSession from '@/hooks/useMediaSession.hook.';
 import { T_AudioPlayerState, T_AudioPlayerTrack, T_AudioSourceContext } from '@/lib/types/client.types';
+import { saavnSongToPlayerTrack } from '@/lib/utils/audio.cleint.utils';
 import { audioPlayerInitialState, audioPlayerReducer } from '@/reducers/audioPlayer.reducer';
+
+const AUTO_QUEUE_TARGET = 20;
 
 // Types
 type AudioPlayerState = {
@@ -34,6 +38,8 @@ type T_AudioPlayerContext = {
     clearQueue: () => void;
     setQueue: (tracks: T_AudioPlayerTrack[], context?: T_AudioSourceContext | null, autoPlay?: boolean) => void;
     addToQueue: (tracks: T_AudioPlayerTrack[], context?: T_AudioSourceContext | null) => void;
+    loadMoreQueueSongs: (seedTrackId?: string, count?: number) => Promise<number>;
+    isLoadingMoreQueue: boolean;
     toggleShuffle: () => void;
     toggleLoop: () => void;
     setVolume: (volume: number) => void;
@@ -56,10 +62,14 @@ export const AudioPlayerProvider = ({ children }: { children: React.ReactNode })
     const fadeIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
     const playTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const shuffleHydratedRef = useRef(false);
+    const loadingMoreRef = useRef(false);
+    const [isLoadingMoreQueue, setIsLoadingMoreQueue] = useState(false);
 
     // Reducer state
     const [playerState, dispatch] = useReducer(audioPlayerReducer, audioPlayerInitialState);
-    const { queue, currentTrackIndex, playbackOrder, isShuffled } = playerState;
+    const { queue, currentTrackIndex, playbackOrder, isShuffled, playbackContext } = playerState;
+    const queueRef = useRef(queue);
+    queueRef.current = queue;
 
     // Hydrate shuffle preference from localStorage on client mount (avoids SSR mismatch)
     useEffect(() => {
@@ -268,17 +278,80 @@ export const AudioPlayerProvider = ({ children }: { children: React.ReactNode })
         }
     }, [updateAudioState]);
 
+    const addToQueue: T_AudioPlayerContext['addToQueue'] = useCallback((tracks, context = null) => {
+        dispatch({ type: 'ADD_TO_QUEUE', payload: { tracks, context } });
+    }, []);
+
+    const loadMoreQueueSongs: T_AudioPlayerContext['loadMoreQueueSongs'] = useCallback(
+        async (seedTrackId, count = AUTO_QUEUE_TARGET) => {
+            if (loadingMoreRef.current) return 0;
+
+            const currentQueue = queueRef.current;
+            const seedId = seedTrackId || currentQueue[currentTrackIndex]?.id || currentQueue[currentQueue.length - 1]?.id;
+            if (!seedId) return 0;
+
+            loadingMoreRef.current = true;
+            setIsLoadingMoreQueue(true);
+
+            try {
+                const existingIds = new Set(currentQueue.map((t) => t.id));
+                const collected: T_AudioPlayerTrack[] = [];
+
+                const pushUnique = (tracks: T_AudioPlayerTrack[]) => {
+                    for (const track of tracks) {
+                        if (!existingIds.has(track.id) && track.urls?.length) {
+                            existingIds.add(track.id);
+                            collected.push(track);
+                        }
+                    }
+                };
+
+                // 1. Sargam 3-tier suggestions (webradio -> reco.getreco -> artist top songs)
+                const sugRes = await saavnGetSongSuggestions(seedId, count + 5);
+                if (sugRes.success && Array.isArray(sugRes.payload)) {
+                    pushUnique(sugRes.payload.map(saavnSongToPlayerTrack));
+                }
+
+                // 2. If still short of target, supplement with related songs by artist
+                if (collected.length < Math.min(count, 10)) {
+                    const relRes = await saavnGetRelatedSongs(seedId, 'artist', count);
+                    if (relRes.success && Array.isArray(relRes.payload)) {
+                        pushUnique(relRes.payload.map(saavnSongToPlayerTrack));
+                    }
+                }
+
+                if (collected.length > 0) {
+                    const toAdd = collected.slice(0, count);
+                    dispatch({ type: 'ADD_TO_QUEUE', payload: { tracks: toAdd, context: null } });
+                    return toAdd.length;
+                }
+
+                return 0;
+            } catch (err) {
+                console.warn('Failed to load more queue songs:', err);
+                return 0;
+            } finally {
+                loadingMoreRef.current = false;
+                setIsLoadingMoreQueue(false);
+            }
+        },
+        [currentTrackIndex]
+    );
+
     const setQueue: T_AudioPlayerContext['setQueue'] = useCallback(
         (tracks, context = null, autoPlay = false) => {
             dispatch({ type: 'SET_QUEUE', payload: { tracks, context } });
             if (autoPlay) schedulePlay(500);
-        },
-        [schedulePlay]
-    );
 
-    const addToQueue: T_AudioPlayerContext['addToQueue'] = useCallback((tracks, context = null) => {
-        dispatch({ type: 'ADD_TO_QUEUE', payload: { tracks, context } });
-    }, []);
+            // Spotify-like continuous radio: when playing a single track (not a 1-song album),
+            // automatically populate the queue with ~20 similar songs.
+            const isSingleTrackPlay = tracks.length === 1 && context?.type !== 'album';
+            if (isSingleTrackPlay && tracks[0]?.id) {
+                void loadMoreQueueSongs(tracks[0].id, AUTO_QUEUE_TARGET);
+            }
+        },
+        [schedulePlay, loadMoreQueueSongs]
+    );
 
     const clearQueue = useCallback(() => {
         pause();
@@ -356,13 +429,29 @@ export const AudioPlayerProvider = ({ children }: { children: React.ReactNode })
         if (!audio) return;
 
         const pauseIfLastTrack = () => {
-            if (isLastTrackInQueue && !audio.loop) updateAudioState({ playing: false });
+            if (!isLastTrackInQueue || audio.loop) return;
+            // Only stop if it's a single-track album; otherwise auto-extend continues playback.
+            if (playbackContext?.type === 'album' && queue.length <= 1) {
+                updateAudioState({ playing: false });
+            }
         };
 
         audio.addEventListener('ended', pauseIfLastTrack);
 
         return () => audio.removeEventListener('ended', pauseIfLastTrack);
-    }, [isLastTrackInQueue, updateAudioState]);
+    }, [isLastTrackInQueue, updateAudioState, playbackContext?.type, queue.length]);
+
+    // Auto-extend queue when nearing the end (within last 2 songs) so playback never runs dry
+    useEffect(() => {
+        if (!currentTrack || playbackOrder.length === 0) return;
+        const isOneSongAlbum = playbackContext?.type === 'album' && queue.length <= 1;
+        if (isOneSongAlbum) return;
+
+        const remaining = playbackOrder.length - 1 - currentIndex;
+        if (remaining <= 2) {
+            void loadMoreQueueSongs(currentTrack.id, AUTO_QUEUE_TARGET);
+        }
+    }, [currentIndex, currentTrack, playbackOrder.length, playbackContext?.type, queue.length, loadMoreQueueSongs]);
 
     // MediaSession API
     useMediaSession(
@@ -414,6 +503,8 @@ export const AudioPlayerProvider = ({ children }: { children: React.ReactNode })
             clearQueue,
             setQueue,
             addToQueue,
+            loadMoreQueueSongs,
+            isLoadingMoreQueue,
             toggleShuffle,
             toggleLoop,
             setVolume,
@@ -437,6 +528,8 @@ export const AudioPlayerProvider = ({ children }: { children: React.ReactNode })
             clearQueue,
             setQueue,
             addToQueue,
+            loadMoreQueueSongs,
+            isLoadingMoreQueue,
             toggleShuffle,
             toggleLoop,
             setVolume,

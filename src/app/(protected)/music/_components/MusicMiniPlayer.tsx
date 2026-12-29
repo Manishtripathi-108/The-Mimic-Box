@@ -18,7 +18,7 @@ const MusicQueue = dynamic(() => import('@/app/(protected)/music/_components/Mus
 const MusicLyricsCard = dynamic(() => import('@/app/(protected)/music/_components/MusicLyricsCard'), { ssr: false });
 
 const MusicMiniPlayer = () => {
-    const playerOverlay = useHistoryOverlay('music-player', { hash: 'player' });
+    const playerOverlay = useHistoryOverlay('music-player', { hash: 'player', lockScroll: true });
     const lyricsOverlay = useHistoryOverlay('mini-lyrics', { hash: 'lyrics' });
     const queueOverlay = useHistoryOverlay('mini-queue', { hash: 'queue' });
     const downloadOverlay = useHistoryOverlay('mini-download', { hash: 'download' });

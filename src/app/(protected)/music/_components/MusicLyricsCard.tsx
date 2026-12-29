@@ -198,7 +198,7 @@ const MusicLyricsCard = ({ className, onClose, contentOnly = false, disableClick
             <CardContent
                 style={{ '--lyric-font-size': `${0.5 + textSize * 0.5}rem`, '--lyric-line-height': `${textSize * 0.5}rem` } as React.CSSProperties}
                 className={cn(
-                    'sm:scrollbar-thin relative h-full flex-1 space-y-(--lyric-line-height) overflow-y-auto px-4 py-8 text-(length:--lyric-font-size)'
+                    'sm:scrollbar-thin relative h-full flex-1 space-y-(--lyric-line-height) overflow-y-auto overscroll-contain px-4 py-8 text-(length:--lyric-font-size)'
                 )}>
                 {isPending ? (
                     <Icon icon="loading" className="text-highlight mx-auto size-20 shrink-0" />

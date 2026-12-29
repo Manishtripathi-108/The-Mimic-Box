@@ -5,6 +5,32 @@ import { useCallback, useEffect, useState } from 'react';
 const OVERLAY_STATE_KEY = '__tmbOverlayStack';
 const OVERLAY_EVENT = 'tmb:overlay-change';
 
+// Ref-counted body/html scroll lock so nested overlays keep background scrolling disabled
+// until every locking overlay closes.
+let activeScrollLocks = 0;
+let prevBodyOverflow = '';
+let prevHtmlOverflow = '';
+
+const acquireScrollLock = () => {
+    if (typeof document === 'undefined') return;
+    if (activeScrollLocks === 0) {
+        prevBodyOverflow = document.body.style.overflow;
+        prevHtmlOverflow = document.documentElement.style.overflow;
+        document.body.style.overflow = 'hidden';
+        document.documentElement.style.overflow = 'hidden';
+    }
+    activeScrollLocks += 1;
+};
+
+const releaseScrollLock = () => {
+    if (typeof document === 'undefined' || activeScrollLocks === 0) return;
+    activeScrollLocks -= 1;
+    if (activeScrollLocks === 0) {
+        document.body.style.overflow = prevBodyOverflow;
+        document.documentElement.style.overflow = prevHtmlOverflow;
+    }
+};
+
 const readStackFromHistory = (): string[] => {
     if (typeof window === 'undefined') return [];
     const raw = window.history.state?.[OVERLAY_STATE_KEY];
@@ -30,11 +56,20 @@ const buildUrlWithHash = (hash?: string) => {
  * Multiple components share the same history stack via window.history.state,
  * so nested overlays (e.g. queue inside fullscreen player) unwind one by one.
  */
-const useHistoryOverlay = (id: string, options?: { hash?: string; closeOnEscape?: boolean }) => {
+const useHistoryOverlay = (id: string, options?: { hash?: string; closeOnEscape?: boolean; lockScroll?: boolean }) => {
     const hash = options?.hash ?? id;
     const closeOnEscape = options?.closeOnEscape ?? true;
+    const lockScroll = options?.lockScroll ?? false;
 
     const [isOpen, setIsOpen] = useState(false);
+
+    useEffect(() => {
+        if (!lockScroll || !isOpen) return;
+        acquireScrollLock();
+        return () => {
+            releaseScrollLock();
+        };
+    }, [lockScroll, isOpen]);
 
     const syncFromHistory = useCallback(() => {
         setIsOpen(readStackFromHistory().includes(id));
