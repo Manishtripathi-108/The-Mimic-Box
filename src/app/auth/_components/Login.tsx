@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { redirect, useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useSession } from 'next-auth/react';
@@ -19,9 +19,11 @@ import APP_ROUTES from '@/constants/routes/app.routes';
 import { DEFAULT_AUTH_REDIRECT } from '@/constants/routes/auth.routes';
 import useToggle from '@/hooks/useToggle';
 import { loginSchema } from '@/lib/schema/auth.validations';
+import { sanitizeCallbackUrl } from '@/lib/utils/client.utils';
 
 const LoginInForm = () => {
     const { update } = useSession();
+    const router = useRouter();
     const searchParams = useSearchParams();
     const UrlError = searchParams.get('error') === 'OAuthAccountNotLinked';
     const callBackUrl = searchParams.get('callbackUrl');
@@ -40,8 +42,8 @@ const LoginInForm = () => {
 
         if (response.success) {
             toast.success(response.message || 'Login successful');
-            update();
-            redirect(callBackUrl ? decodeURIComponent(callBackUrl) : DEFAULT_AUTH_REDIRECT);
+            await update();
+            router.replace(sanitizeCallbackUrl(callBackUrl, DEFAULT_AUTH_REDIRECT));
         } else {
             response?.data?.forEach((err) => {
                 setError(err.path[0] as 'email' | 'password', {

@@ -228,12 +228,13 @@ const Sidebar = () => {
                 {/* Divider */}
                 <div className="my-3 border-t"></div>
 
-                {/* Settings & Logout */}
+                {/* Account & Logout */}
                 <Link
-                    href="/"
+                    href={APP_ROUTES.USER.PROFILE}
+                    onClick={() => closeSidebar()}
                     className="hover:bg-secondary text-text-secondary hover:text-text-primary mb-1 flex items-center gap-2 rounded-lg p-2.5 transition">
-                    <Icon icon="settings" className="size-5" />
-                    <span>Settings</span>
+                    <Icon icon="person" className="size-5" />
+                    <span>Profile</span>
                 </Link>
 
                 <LogoutButton className="hover:bg-secondary text-danger flex w-full cursor-pointer items-center gap-2 rounded-lg p-2.5 transition">

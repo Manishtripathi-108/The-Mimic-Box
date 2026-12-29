@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { redirect } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
@@ -19,6 +19,7 @@ import useToggle from '@/hooks/useToggle';
 import { registerSchema } from '@/lib/schema/auth.validations';
 
 const RegisterForm = () => {
+    const router = useRouter();
     const [showPassword, { toggle: toggleShowPassword }] = useToggle();
 
     const {
@@ -42,7 +43,7 @@ const RegisterForm = () => {
 
         if (response.success) {
             toast.success(response.message || 'Account created successfully.', { duration: 3000 });
-            redirect(DEFAULT_AUTH_ROUTE);
+            router.replace(DEFAULT_AUTH_ROUTE);
         } else {
             response?.data?.forEach((err) => {
                 setError(err.path[0] as 'fullName' | 'email' | 'password' | 'confirmPassword', {

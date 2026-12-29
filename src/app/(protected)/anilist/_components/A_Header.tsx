@@ -6,7 +6,7 @@ const A_Header = ({ displayName, imageUrl, bannerUrl }: { displayName: string; i
     return (
         <header className="relative">
             <div
-                style={{ backgroundImage: `url(${bannerUrl})` }}
+                style={bannerUrl ? { backgroundImage: `url(${bannerUrl})` } : undefined}
                 className="shadow-pressed-sm bg-secondary after:from-primary/60 relative -z-10 h-48 border-b bg-cover bg-center bg-no-repeat after:absolute after:inset-0 after:-z-10 after:bg-gradient-to-t after:to-transparent sm:h-72"
             />
             <div className="absolute inset-x-0 bottom-0 z-0 h-fit">

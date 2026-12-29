@@ -43,7 +43,7 @@ type T_AudioPlayerContext = {
 } & T_AudioPlayerState &
     AudioPlayerState;
 
-const AudioPlayerContext = createContext({} as T_AudioPlayerContext);
+const AudioPlayerContext = createContext<T_AudioPlayerContext | null>(null);
 
 export const useAudioPlayerContext = () => {
     const context = useContext(AudioPlayerContext);
@@ -53,10 +53,34 @@ export const useAudioPlayerContext = () => {
 
 export const AudioPlayerProvider = ({ children }: { children: React.ReactNode }) => {
     const retryCountRef = useRef(0);
+    const fadeIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+    const playTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const shuffleHydratedRef = useRef(false);
 
     // Reducer state
     const [playerState, dispatch] = useReducer(audioPlayerReducer, audioPlayerInitialState);
-    const { queue, currentTrackIndex, playbackOrder } = playerState;
+    const { queue, currentTrackIndex, playbackOrder, isShuffled } = playerState;
+
+    // Hydrate shuffle preference from localStorage on client mount (avoids SSR mismatch)
+    useEffect(() => {
+        if (shuffleHydratedRef.current) return;
+        shuffleHydratedRef.current = true;
+        if (localStorage.getItem('audioPlayerShuffle') === 'true') {
+            dispatch({ type: 'TOGGLE_SHUFFLE' });
+        }
+    }, []);
+
+    useEffect(() => {
+        if (!shuffleHydratedRef.current) return;
+        localStorage.setItem('audioPlayerShuffle', String(isShuffled));
+    }, [isShuffled]);
+
+    useEffect(() => {
+        return () => {
+            if (fadeIntervalRef.current) clearInterval(fadeIntervalRef.current);
+            if (playTimerRef.current) clearTimeout(playTimerRef.current);
+        };
+    }, []);
 
     // Audio DOM and internal state
     const audioRef = useRef<HTMLAudioElement | null>(typeof Audio !== 'undefined' ? new Audio() : null);
@@ -92,6 +116,11 @@ export const AudioPlayerProvider = ({ children }: { children: React.ReactNode })
         const audio = audioRef.current;
         if (!audio) return;
 
+        if (fadeIntervalRef.current) {
+            clearInterval(fadeIntervalRef.current);
+            fadeIntervalRef.current = null;
+        }
+
         const steps = 50;
         const currentVol = audio.volume;
         if (duration === 0 || currentVol === toVol) {
@@ -103,12 +132,15 @@ export const AudioPlayerProvider = ({ children }: { children: React.ReactNode })
         const delta = (toVol - currentVol) / (duration / steps);
         let vol = currentVol;
 
-        const interval = setInterval(() => {
+        fadeIntervalRef.current = setInterval(() => {
             vol += delta;
             audio.volume = Math.max(0, Math.min(1, vol));
             const done = (delta > 0 && vol >= toVol) || (delta < 0 && vol <= toVol);
             if (done) {
-                clearInterval(interval);
+                if (fadeIntervalRef.current) {
+                    clearInterval(fadeIntervalRef.current);
+                    fadeIntervalRef.current = null;
+                }
                 audio.volume = toVol;
                 cb?.();
             }
@@ -125,9 +157,32 @@ export const AudioPlayerProvider = ({ children }: { children: React.ReactNode })
         return true;
     }, [sortedUrls]);
 
-    const play: T_AudioPlayerContext['play'] = useCallback(() => audioRef.current?.play(), []);
+    const play: T_AudioPlayerContext['play'] = useCallback(() => {
+        audioRef.current?.play().catch(() => {
+            // Autoplay blocked or play interrupted by quick track switch
+        });
+    }, []);
+
+    const schedulePlay = useCallback(
+        (delayMs: number) => {
+            if (playTimerRef.current) clearTimeout(playTimerRef.current);
+            playTimerRef.current = setTimeout(() => {
+                playTimerRef.current = null;
+                play();
+            }, delayMs);
+        },
+        [play]
+    );
 
     const pause: T_AudioPlayerContext['pause'] = useCallback(() => {
+        if (fadeIntervalRef.current) {
+            clearInterval(fadeIntervalRef.current);
+            fadeIntervalRef.current = null;
+        }
+        if (playTimerRef.current) {
+            clearTimeout(playTimerRef.current);
+            playTimerRef.current = null;
+        }
         audioRef.current?.pause();
         updateAudioState({ playing: false });
     }, [updateAudioState]);
@@ -144,7 +199,13 @@ export const AudioPlayerProvider = ({ children }: { children: React.ReactNode })
 
             if (audio.paused) {
                 audio.volume = 0;
-                audio.play().then(() => fadeAudio(audioState.volume, fadeDuration));
+                audio
+                    .play()
+                    .then(() => fadeAudio(audioState.volume, fadeDuration))
+                    .catch(() => {
+                        audio.volume = audioState.volume;
+                        updateAudioState({ playing: false });
+                    });
             } else {
                 fadeAudio(0, fadeDuration, () => {
                     audio.pause();
@@ -160,17 +221,17 @@ export const AudioPlayerProvider = ({ children }: { children: React.ReactNode })
         (index) => {
             if (index < 0 || index >= queue.length) return;
             dispatch({ type: 'PLAY_INDEX', payload: index });
-            setTimeout(play, 100);
+            schedulePlay(100);
         },
-        [queue, play]
+        [queue, schedulePlay]
     );
 
     const playTrackById: T_AudioPlayerContext['playTrackById'] = useCallback(
         (id) => {
             dispatch({ type: 'PLAY_ID', payload: id });
-            setTimeout(play, 100);
+            schedulePlay(100);
         },
-        [play]
+        [schedulePlay]
     );
 
     const seekTo: T_AudioPlayerContext['seekTo'] = useCallback((time) => {
@@ -210,9 +271,9 @@ export const AudioPlayerProvider = ({ children }: { children: React.ReactNode })
     const setQueue: T_AudioPlayerContext['setQueue'] = useCallback(
         (tracks, context = null, autoPlay = false) => {
             dispatch({ type: 'SET_QUEUE', payload: { tracks, context } });
-            if (autoPlay) setTimeout(play, 500);
+            if (autoPlay) schedulePlay(500);
         },
-        [play]
+        [schedulePlay]
     );
 
     const addToQueue: T_AudioPlayerContext['addToQueue'] = useCallback((tracks, context = null) => {
@@ -295,7 +356,7 @@ export const AudioPlayerProvider = ({ children }: { children: React.ReactNode })
         if (!audio) return;
 
         const pauseIfLastTrack = () => {
-            if (isLastTrackInQueue) updateAudioState({ playing: false });
+            if (isLastTrackInQueue && !audio.loop) updateAudioState({ playing: false });
         };
 
         audio.addEventListener('ended', pauseIfLastTrack);
@@ -334,32 +395,56 @@ export const AudioPlayerProvider = ({ children }: { children: React.ReactNode })
         volume: audioState.volume,
     });
 
-    return (
-        <AudioPlayerContext.Provider
-            value={{
-                getAudioElement: () => audioRef.current,
-                currentTrack,
-                ...playerState,
-                ...audioState,
-                play,
-                pause,
-                playTrackByIndex,
-                playTrackById,
-                togglePlay,
-                toggleFadePlay,
-                playNext,
-                playPrevious,
-                clearQueue,
-                setQueue,
-                addToQueue,
-                toggleShuffle,
-                toggleLoop,
-                setVolume,
-                setPlaybackRate,
-                toggleMute,
-                seekTo,
-            }}>
-            {children}
-        </AudioPlayerContext.Provider>
+    const getAudioElement = useCallback(() => audioRef.current, []);
+
+    const contextValue = useMemo<T_AudioPlayerContext>(
+        () => ({
+            getAudioElement,
+            currentTrack,
+            ...playerState,
+            ...audioState,
+            play,
+            pause,
+            playTrackByIndex,
+            playTrackById,
+            togglePlay,
+            toggleFadePlay,
+            playNext,
+            playPrevious,
+            clearQueue,
+            setQueue,
+            addToQueue,
+            toggleShuffle,
+            toggleLoop,
+            setVolume,
+            setPlaybackRate,
+            toggleMute,
+            seekTo,
+        }),
+        [
+            getAudioElement,
+            currentTrack,
+            playerState,
+            audioState,
+            play,
+            pause,
+            playTrackByIndex,
+            playTrackById,
+            togglePlay,
+            toggleFadePlay,
+            playNext,
+            playPrevious,
+            clearQueue,
+            setQueue,
+            addToQueue,
+            toggleShuffle,
+            toggleLoop,
+            setVolume,
+            setPlaybackRate,
+            toggleMute,
+            seekTo,
+        ]
     );
+
+    return <AudioPlayerContext.Provider value={contextValue}>{children}</AudioPlayerContext.Provider>;
 };

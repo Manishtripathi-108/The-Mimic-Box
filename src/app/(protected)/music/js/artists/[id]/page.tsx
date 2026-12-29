@@ -91,11 +91,11 @@ const Page = async ({ params }: { params: Promise<{ id: string }> }) => {
                                     link: APP_ROUTES.MUSIC.JS.ARTISTS(artist.id),
                                 }))}
                                 album={
-                                    id in t.album
+                                    t.album && 'id' in t.album && t.album.id
                                         ? {
-                                              id: t.album.id!,
-                                              name: t.album.name!,
-                                              link: APP_ROUTES.MUSIC.JS.ALBUMS(t.album.id!),
+                                              id: t.album.id,
+                                              name: t.album.name || 'Unknown Album',
+                                              link: APP_ROUTES.MUSIC.JS.ALBUMS(t.album.id),
                                           }
                                         : undefined
                                 }

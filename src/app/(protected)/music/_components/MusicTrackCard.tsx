@@ -40,16 +40,14 @@ const MusicTrackCard = ({ id, title, artists, link, duration_ms, imageUrl, album
                             {title}
                         </Link>
 
-                        <span className="line-clamp-1 overflow-hidden text-sm">
-                            <div className="select-none">
-                                {artists.map((artist, index) => (
-                                    <Link key={artist.id} href={artist.link} className="hover:text-text-primary hover:underline">
-                                        {artist.name}
-                                        {index < artists.length - 1 && ', '}
-                                    </Link>
-                                ))}
-                            </div>
-                        </span>
+                        <div className="line-clamp-1 overflow-hidden text-sm select-none">
+                            {artists.map((artist, index) => (
+                                <Link key={artist.id} href={artist.link} className="hover:text-text-primary hover:underline">
+                                    {artist.name}
+                                    {index < artists.length - 1 && ', '}
+                                </Link>
+                            ))}
+                        </div>
                     </div>
                 </div>
             </div>
@@ -64,10 +62,13 @@ const MusicTrackCard = ({ id, title, artists, link, duration_ms, imageUrl, album
                 <span>{formatTimeDuration(duration_ms, 'minutes')}</span>
             </div>
 
-            {/* Mobile More Button */}
-            <button type="button" className="hover:text-text-primary size-8 cursor-pointer transition-colors @md:hidden">
-                <Icon icon="moreDots" />
-            </button>
+            {/* Mobile Track Link */}
+            <Link
+                href={link}
+                aria-label={`Open ${title}`}
+                className="hover:text-text-primary grid size-8 shrink-0 place-items-center transition-colors @md:hidden">
+                <Icon icon="right" className="size-5" />
+            </Link>
         </div>
     );
 };

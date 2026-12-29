@@ -11,12 +11,13 @@ export const generateStaticParams = async () => {
 
 export const generateMetadata = async ({ params }: { params: Promise<{ mode: GameMode | 'waiting-room' }> }): Promise<Metadata> => {
     const { mode } = await params;
-    const modeTitle = mode === 'ultimate' ? 'Tic-Tac-Toe Ultimate' : 'Tic-Tac-Toe Classic';
+    const modeTitle =
+        mode === 'ultimate' ? 'Tic-Tac-Toe Ultimate Online' : mode === 'waiting-room' ? 'Tic-Tac-Toe Waiting Room' : 'Tic-Tac-Toe Classic Online';
 
     return {
         title: `${modeTitle}`,
-        description: `Play ${modeTitle} offline against the computer. No sign-up required!`,
-        keywords: ['Tic Tac Toe Offline', 'Play Tic Tac Toe', modeTitle, 'Tic Tac Toe Game'],
+        description: `Play ${modeTitle} online multiplayer with friends.`,
+        keywords: ['Tic Tac Toe Online', 'Play Tic Tac Toe Multiplayer', modeTitle, 'Tic Tac Toe Game'],
     };
 };
 

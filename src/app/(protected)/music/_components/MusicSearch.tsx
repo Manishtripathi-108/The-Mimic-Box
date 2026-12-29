@@ -136,14 +136,18 @@ const MusicSearch = () => {
                                                 key={i}
                                                 onClick={() => close()}
                                                 className="group hover:bg-primary flex cursor-pointer items-center gap-3 rounded-lg p-2 transition">
-                                                <div className="relative size-10 shrink-0 overflow-hidden rounded-md">
-                                                    <Image
-                                                        width={40}
-                                                        height={40}
-                                                        src={item.image[0]?.url || ''}
-                                                        alt={item.title}
-                                                        className="object-cover"
-                                                    />
+                                                <div className="bg-primary relative flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md">
+                                                    {item.image?.[0]?.url ? (
+                                                        <Image
+                                                            width={40}
+                                                            height={40}
+                                                            src={item.image[0].url}
+                                                            alt={item.title}
+                                                            className="object-cover"
+                                                        />
+                                                    ) : (
+                                                        <Icon icon="audio" className="text-text-secondary size-5" />
+                                                    )}
                                                 </div>
 
                                                 <div className="min-w-0 flex-1">

@@ -1,12 +1,13 @@
 'use client';
 
-import React, { memo, useState } from 'react';
+import React, { memo, useEffect, useMemo, useRef, useState } from 'react';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 
 import { getLyrics } from '@/actions/lrclib.actions';
 import { Button } from '@/components/ui/Button';
+import Icon from '@/components/ui/Icon';
 import { Tabs, TabsContent, TabsIndicator, TabsList, TabsPanel, TabsTrigger } from '@/components/ui/Tabs';
 import ErrorAlert from '@/components/ui/form/ErrorAlert';
 import FormField from '@/components/ui/form/FormField';
@@ -18,71 +19,178 @@ import type { T_LyricsQuery, T_LyricsRecord } from '@/lib/types/common.types';
 import { copyToClipboard } from '@/lib/utils/client.utils';
 import { formatTimeDuration } from '@/lib/utils/core.utils';
 
-const LyricsResult = memo(({ lyric, onSelect }: { lyric: T_LyricsRecord; onSelect?: (lyrics: string) => void }) => {
-    const badgeText = lyric.instrumental ? 'Instrumental' : lyric.syncedLyrics ? 'Synced' : 'Plain';
+const CopyButton = ({
+    content,
+    label,
+    onSelect,
+    disabled,
+    className,
+    iconOnly = false,
+}: {
+    content: string;
+    label: string;
+    onSelect?: (lyrics: string) => void;
+    disabled?: boolean;
+    className?: string;
+    iconOnly?: boolean;
+}) => {
+    const [copied, setCopied] = useState(false);
+    const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-    const handleCopy = (content: string) => {
+    useEffect(() => {
+        return () => {
+            if (timeoutRef.current) clearTimeout(timeoutRef.current);
+        };
+    }, []);
+
+    const handleClick = async () => {
+        if (!content || disabled) return;
         if (onSelect) {
             onSelect(content);
-        } else {
-            copyToClipboard(content);
+            return;
+        }
+
+        const ok = await copyToClipboard(content);
+        if (ok) {
+            setCopied(true);
+            if (timeoutRef.current) clearTimeout(timeoutRef.current);
+            timeoutRef.current = setTimeout(() => setCopied(false), 2000);
         }
     };
 
-    const fallbackMessage = LYRICS_UNAVAILABLE_MESSAGES[Math.floor(Math.random() * LYRICS_UNAVAILABLE_MESSAGES.length)];
+    if (iconOnly) {
+        return (
+            <Button
+                type="button"
+                variant={copied ? 'success' : 'secondary'}
+                size="sm"
+                icon={onSelect ? 'plus' : copied ? 'success' : 'copy'}
+                disabled={disabled}
+                onClick={handleClick}
+                title={onSelect ? `Select ${label}` : copied ? 'Copied!' : `Copy ${label}`}
+                aria-label={onSelect ? `Select ${label}` : copied ? 'Copied' : `Copy ${label}`}
+                className={className}
+            />
+        );
+    }
 
     return (
-        <details className="shadow-raised-xs relative rounded-md border p-4">
-            <summary title={`${lyric.trackName} - ${lyric.artistName}`} className="text-text-primary cursor-pointer select-none">
-                <div className="inline-grid w-[calc(100%-1rem)] gap-1">
-                    <span className="truncate">
-                        {lyric.trackName} - {lyric.artistName}
-                    </span>
-                    <span className="text-text-secondary shadow-pressed-xs w-fit rounded-md border px-2 text-sm">{badgeText}</span>
-                    <p className="text-text-secondary text-sm">
-                        {lyric.albumName || 'Unknown'} • {formatTimeDuration(lyric.duration * 1000, 'minutes') || 'N/A'}s
+        <Button
+            type="button"
+            variant={copied ? 'success' : 'highlight'}
+            size="sm"
+            icon={onSelect ? 'plus' : copied ? 'success' : 'copy'}
+            disabled={disabled}
+            onClick={handleClick}
+            className={className}>
+            {onSelect ? `Select ${label}` : copied ? 'Copied!' : `Copy ${label}`}
+        </Button>
+    );
+};
+
+const LyricsResult = memo(({ lyric, onSelect }: { lyric: T_LyricsRecord; onSelect?: (lyrics: string) => void }) => {
+    const badgeText = lyric.instrumental ? 'Instrumental' : lyric.syncedLyrics ? 'Synced' : 'Plain';
+    const badgeClass = lyric.instrumental
+        ? 'text-accent border-accent/30 bg-accent/10'
+        : lyric.syncedLyrics
+          ? 'text-highlight border-highlight/30 bg-highlight/10'
+          : 'text-text-secondary border-border bg-secondary/50';
+
+    const defaultTab = lyric.syncedLyrics ? 'synced' : 'plain';
+    const formattedDuration = lyric.duration ? formatTimeDuration(lyric.duration * 1000, 'minutes') : 'N/A';
+
+    const fallbackMessage = useMemo(
+        () => LYRICS_UNAVAILABLE_MESSAGES[Math.abs(lyric.id) % LYRICS_UNAVAILABLE_MESSAGES.length],
+        [lyric.id]
+    );
+
+    return (
+        <details className="shadow-raised-xs bg-secondary/20 group relative rounded-xl border p-4 transition-colors open:bg-secondary/40">
+            <summary
+                title={`${lyric.trackName} - ${lyric.artistName}`}
+                className="text-text-primary flex cursor-pointer list-none items-center justify-between gap-3 select-none [&::-webkit-details-marker]:hidden">
+                <div className="min-w-0 flex-1 space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                        <span className="truncate font-semibold">{lyric.trackName}</span>
+                        <span className={`shrink-0 rounded-full border px-2 py-0.5 text-xs font-medium ${badgeClass}`}>{badgeText}</span>
+                    </div>
+                    <p className="text-text-secondary truncate text-sm">
+                        {lyric.artistName} • {lyric.albumName || 'Unknown Album'} • {formattedDuration}
                     </p>
                 </div>
+
+                <Icon
+                    icon="down"
+                    className="text-text-secondary size-5 shrink-0 transition-transform duration-200 group-open:rotate-180"
+                />
             </summary>
 
-            {!lyric.instrumental && (
-                <div className="mt-3 space-y-2">
-                    <Tabs defaultValue="synced">
+            {lyric.instrumental ? (
+                <div className="text-text-secondary mt-3 rounded-lg border border-dashed p-4 text-center text-sm">
+                    This track is marked as instrumental — no lyrics available.
+                </div>
+            ) : (
+                <div className="mt-4 space-y-3">
+                    <Tabs defaultValue={defaultTab}>
                         <TabsList className="w-full">
-                            <TabsTrigger value="synced" className="text-sm">
+                            <TabsTrigger value="synced" className="flex-1 text-sm" disabled={!lyric.syncedLyrics && Boolean(lyric.plainLyrics)}>
                                 Synced Lyrics
                             </TabsTrigger>
-                            <TabsTrigger value="plain" className="text-sm">
+                            <TabsTrigger value="plain" className="flex-1 text-sm" disabled={!lyric.plainLyrics && Boolean(lyric.syncedLyrics)}>
                                 Plain Lyrics
                             </TabsTrigger>
                             <TabsIndicator />
                         </TabsList>
 
                         <TabsContent>
-                            <TabsPanel value="synced" className="p-0">
-                                <p className="shadow-pressed-xs text-text-secondary sm:scrollbar-thin max-h-80 overflow-y-scroll rounded-lg border p-2 whitespace-pre-wrap">
-                                    {lyric.syncedLyrics || fallbackMessage}
-                                </p>
-                                <Button
-                                    variant="highlight"
-                                    className="mx-auto mt-2 block h-auto"
-                                    disabled={!lyric.syncedLyrics}
-                                    onClick={() => handleCopy(lyric.syncedLyrics || fallbackMessage)}>
-                                    {onSelect ? 'Select' : 'Copy'} Synced Lyrics
-                                </Button>
+                            <TabsPanel value="synced" className="space-y-3 p-0 pt-2">
+                                <div className="relative">
+                                    {lyric.syncedLyrics && (
+                                        <CopyButton
+                                            iconOnly
+                                            content={lyric.syncedLyrics}
+                                            label="Synced Lyrics"
+                                            onSelect={onSelect}
+                                            className="absolute top-2 right-2 z-10"
+                                        />
+                                    )}
+                                    <pre className="shadow-pressed-xs text-text-secondary sm:scrollbar-thin bg-primary/50 font-karla max-h-80 overflow-y-auto rounded-lg border p-3 pr-12 text-sm leading-relaxed whitespace-pre-wrap">
+                                        {lyric.syncedLyrics || fallbackMessage}
+                                    </pre>
+                                </div>
+                                <div className="flex justify-center">
+                                    <CopyButton
+                                        content={lyric.syncedLyrics || ''}
+                                        label="Synced Lyrics"
+                                        onSelect={onSelect}
+                                        disabled={!lyric.syncedLyrics}
+                                    />
+                                </div>
                             </TabsPanel>
 
-                            <TabsPanel value="plain" className="p-0">
-                                <p className="shadow-pressed-xs text-text-secondary sm:scrollbar-thin max-h-80 overflow-y-scroll rounded-lg border p-2 whitespace-pre-wrap">
-                                    {lyric.plainLyrics || fallbackMessage}
-                                </p>
-                                <Button
-                                    variant="highlight"
-                                    className="mx-auto mt-2 block h-auto"
-                                    disabled={!lyric.plainLyrics}
-                                    onClick={() => handleCopy(lyric.plainLyrics || fallbackMessage)}>
-                                    {onSelect ? 'Select' : 'Copy'} Plain Lyrics
-                                </Button>
+                            <TabsPanel value="plain" className="space-y-3 p-0 pt-2">
+                                <div className="relative">
+                                    {lyric.plainLyrics && (
+                                        <CopyButton
+                                            iconOnly
+                                            content={lyric.plainLyrics}
+                                            label="Plain Lyrics"
+                                            onSelect={onSelect}
+                                            className="absolute top-2 right-2 z-10"
+                                        />
+                                    )}
+                                    <pre className="shadow-pressed-xs text-text-secondary sm:scrollbar-thin bg-primary/50 font-karla max-h-80 overflow-y-auto rounded-lg border p-3 pr-12 text-sm leading-relaxed whitespace-pre-wrap">
+                                        {lyric.plainLyrics || fallbackMessage}
+                                    </pre>
+                                </div>
+                                <div className="flex justify-center">
+                                    <CopyButton
+                                        content={lyric.plainLyrics || ''}
+                                        label="Plain Lyrics"
+                                        onSelect={onSelect}
+                                        disabled={!lyric.plainLyrics}
+                                    />
+                                </div>
                             </TabsPanel>
                         </TabsContent>
                     </Tabs>
@@ -100,6 +208,7 @@ const SearchLyrics = ({ defaultParams = {}, onSelect }: { defaultParams?: Partia
     const {
         handleSubmit,
         setError,
+        clearErrors,
         register,
         reset,
         formState: { errors, isSubmitting },
@@ -117,6 +226,7 @@ const SearchLyrics = ({ defaultParams = {}, onSelect }: { defaultParams?: Partia
     const submitSearchLyrics = async (data: T_LyricsQuery) => {
         if (isSubmitting) return;
 
+        clearErrors();
         setLyrics(null);
         const res = await getLyrics(data);
         if (res.success) {
@@ -124,81 +234,121 @@ const SearchLyrics = ({ defaultParams = {}, onSelect }: { defaultParams?: Partia
             setLyrics(records);
         } else {
             res.data?.forEach((err) => {
-                setError(err.path[0] as 'q' | 'trackName' | 'artistName' | 'albumName' | 'duration', {
-                    message: err.message,
-                });
+                const field = err.path[0];
+                if (field === 'q' || field === 'trackName' || field === 'artistName' || field === 'albumName' || field === 'duration') {
+                    setError(field, { message: err.message });
+                }
             });
 
             setError('root', { message: res.message });
         }
     };
 
+    const handleClear = () => {
+        reset({
+            q: '',
+            trackName: '',
+            artistName: '',
+            albumName: '',
+            duration: undefined,
+        });
+        clearErrors();
+        setLyrics(null);
+    };
+
     return (
-        <div className="space-y-4 px-2 py-6 sm:px-6">
-            <h3 className="font-aladin text-highlight text-center text-2xl tracking-wider">
-                Search Lyrics <sub className="text-accent font-karla text-xs">By Lrclib</sub>
-            </h3>
+        <div className="space-y-5 px-3 py-6 sm:px-6">
+            <div className="text-center">
+                <h3 className="font-aladin text-highlight text-2xl tracking-wider sm:text-3xl">
+                    Search Lyrics <sub className="text-accent font-karla text-xs">By Lrclib</sub>
+                </h3>
+                <p className="text-text-secondary mt-1 text-xs sm:text-sm">Find synced or plain lyrics and copy them with one click.</p>
+            </div>
 
-            <form onSubmit={handleSubmit(submitSearchLyrics)} className={`space-y-2 ${isSubmitting ? 'pointer-events-none animate-pulse' : ''}`}>
-                <FormField label="Search here..." error={errors.q?.message}>
-                    <IconInput
-                        icon="search"
-                        type="search"
-                        placeholder="e.g. Departure Lane Umair & Talha Anjum"
-                        disabled={isSubmitting}
-                        {...register('q')}
-                    />
-                </FormField>
+            <form onSubmit={handleSubmit(submitSearchLyrics)} className="space-y-3">
+                <fieldset disabled={isSubmitting} className="space-y-3 disabled:opacity-75">
+                    <FormField label="Search here..." error={errors.q?.message}>
+                        <IconInput
+                            icon="search"
+                            type="search"
+                            placeholder="e.g. Departure Lane Umair & Talha Anjum"
+                            disabled={isSubmitting}
+                            {...register('q')}
+                        />
+                    </FormField>
 
-                <div className="flex items-center justify-end">
-                    <Button onClick={() => setShowAdvanced((prev) => !prev)} variant="transparent" size="sm">
-                        {showAdvanced ? 'Hide Advance Search' : 'Open Advance Search'}
-                    </Button>
-                </div>
-
-                {showAdvanced && (
-                    <div className="grid gap-2 sm:grid-cols-2">
-                        <FormField label="Track Name" error={errors.trackName?.message}>
-                            <Input placeholder="e.g. Departure Lane" disabled={isSubmitting} {...register('trackName')} />
-                        </FormField>
-
-                        <FormField label="Artist Name" error={errors.artistName?.message}>
-                            <Input placeholder="e.g. Umair & Talha Anjum" disabled={isSubmitting} {...register('artistName')} />
-                        </FormField>
-
-                        <FormField label="Album Name" error={errors.albumName?.message}>
-                            <Input placeholder="e.g. My Terrible Mind" disabled={isSubmitting} {...register('albumName')} />
-                        </FormField>
-
-                        <FormField label="Duration (sec)" error={errors.duration?.message}>
-                            <Input placeholder="e.g. 167" type="number" disabled={isSubmitting} {...register('duration')} />
-                        </FormField>
+                    <div className="flex items-center justify-end">
+                        <Button
+                            type="button"
+                            onClick={() => setShowAdvanced((prev) => !prev)}
+                            variant="transparent"
+                            size="sm"
+                            icon={showAdvanced ? 'up' : 'down'}>
+                            {showAdvanced ? 'Hide Advanced Search' : 'Advanced Search'}
+                        </Button>
                     </div>
-                )}
+
+                    {showAdvanced && (
+                        <div className="bg-secondary/30 grid gap-3 rounded-xl border p-3 sm:grid-cols-2">
+                            <FormField label="Track Name" error={errors.trackName?.message}>
+                                <Input placeholder="e.g. Departure Lane" disabled={isSubmitting} {...register('trackName')} />
+                            </FormField>
+
+                            <FormField label="Artist Name" error={errors.artistName?.message}>
+                                <Input placeholder="e.g. Umair & Talha Anjum" disabled={isSubmitting} {...register('artistName')} />
+                            </FormField>
+
+                            <FormField label="Album Name" error={errors.albumName?.message}>
+                                <Input placeholder="e.g. My Terrible Mind" disabled={isSubmitting} {...register('albumName')} />
+                            </FormField>
+
+                            <FormField label="Duration (sec)" error={errors.duration?.message}>
+                                <Input placeholder="e.g. 167" type="number" min={1} disabled={isSubmitting} {...register('duration')} />
+                            </FormField>
+                        </div>
+                    )}
+                </fieldset>
 
                 <ErrorAlert text={errors.root?.message} />
 
-                <div className="flex items-center justify-end gap-6 pt-2">
-                    <Button onClick={() => reset()} disabled={isSubmitting} variant="danger">
+                <div className="flex items-center justify-end gap-3 pt-1">
+                    <Button type="button" onClick={handleClear} disabled={isSubmitting} variant="danger">
                         Clear
                     </Button>
-                    <Button type="submit" disabled={isSubmitting} variant="highlight">
+                    <Button type="submit" disabled={isSubmitting} variant="highlight" icon={isSubmitting ? 'loading' : 'search'}>
                         {isSubmitting ? 'Searching...' : 'Search Lyrics'}
                     </Button>
                 </div>
             </form>
 
+            {isSubmitting && (
+                <div className="text-text-secondary flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed py-8 text-sm">
+                    <Icon icon="loading" className="text-highlight size-8" />
+                    <span>Searching lyrics...</span>
+                </div>
+            )}
+
             {!isSubmitting && lyrics && (
-                <div className="space-y-4 py-2">
-                    <hr />
-                    <h3 className="font-aladin text-text-primary flex items-center justify-between text-xl tracking-wider">
-                        Search Results: <span className="text-text-secondary text-sm">{lyrics.length}</span>
-                    </h3>
+                <div className="space-y-3 pt-2">
+                    <hr className="border-border/60" />
+                    <div className="flex items-center justify-between">
+                        <h3 className="font-aladin text-text-primary text-xl tracking-wider">Search Results</h3>
+                        <span className="text-text-secondary bg-secondary/60 rounded-full border px-2.5 py-0.5 text-xs font-medium">
+                            {lyrics.length} {lyrics.length === 1 ? 'result' : 'results'}
+                        </span>
+                    </div>
 
                     {lyrics.length > 0 ? (
-                        lyrics.map((lyric) => <LyricsResult key={lyric.id} lyric={lyric} onSelect={onSelect} />)
+                        <div className="space-y-3">
+                            {lyrics.map((lyric) => (
+                                <LyricsResult key={lyric.id} lyric={lyric} onSelect={onSelect} />
+                            ))}
+                        </div>
                     ) : (
-                        <div className="text-text-secondary rounded-md border p-4 text-center">No results found.</div>
+                        <div className="text-text-secondary flex flex-col items-center gap-2 rounded-xl border border-dashed p-6 text-center text-sm">
+                            <Icon icon="search" className="size-8 opacity-40" />
+                            <p>No lyrics found. Try adjusting your search query or using Advanced Search.</p>
+                        </div>
                     )}
                 </div>
             )}

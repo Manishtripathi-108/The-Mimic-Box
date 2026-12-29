@@ -42,12 +42,14 @@ const MusicSpotifyAlbum = ({ album }: { album: T_SpotifyAlbum }) => {
     return (
         <>
             <MusicMediaHeader title={name} coverImage={images?.[0]?.url} metadata={`${initialTracks.total} songs`}>
-                <>
-                    By:&nbsp;
-                    <Link href={APP_ROUTES.MUSIC.ARTISTS(artists[0].id)} className="text-text-primary hover:underline">
-                        {artists[0].name}
-                    </Link>
-                </>
+                {artists?.[0] && (
+                    <>
+                        By:&nbsp;
+                        <Link href={APP_ROUTES.MUSIC.ARTISTS(artists[0].id)} className="text-text-primary hover:underline">
+                            {artists[0].name}
+                        </Link>
+                    </>
+                )}
             </MusicMediaHeader>
 
             <MusicActionBtns context={{ id: album.id, type: 'album', source: 'spotify' }} className="mt-4" />

@@ -1,14 +1,13 @@
 'use client';
 
 import { T_AudioPlayerAction, T_AudioPlayerState } from '@/lib/types/client.types';
-import { isBrowser } from '@/lib/utils/core.utils';
 
 export const audioPlayerInitialState: T_AudioPlayerState = {
     playbackContext: null,
     currentTrackIndex: 0,
     queue: [],
     playbackOrder: [],
-    isShuffled: isBrowser ? localStorage.getItem('audioPlayerShuffle') === 'true' : false,
+    isShuffled: false,
 };
 
 const generateShuffleOrder = (length: number): number[] => {
@@ -91,9 +90,6 @@ export function audioPlayerReducer(state: T_AudioPlayerState, action: T_AudioPla
 
         case 'TOGGLE_SHUFFLE': {
             const isShuffleEnabled = !state.isShuffled;
-            if (isBrowser) {
-                localStorage.setItem('audioPlayerShuffle', String(isShuffleEnabled));
-            }
             return {
                 ...state,
                 isShuffled: isShuffleEnabled,
@@ -103,9 +99,10 @@ export function audioPlayerReducer(state: T_AudioPlayerState, action: T_AudioPla
 
         case 'NEXT_TRACK': {
             const { currentTrackIndex, playbackOrder } = state;
+            if (playbackOrder.length === 0) return state;
 
             const currentIdxInOrder = playbackOrder.indexOf(currentTrackIndex);
-            const isLastTrack = currentIdxInOrder === playbackOrder.length - 1;
+            const isLastTrack = currentIdxInOrder === -1 || currentIdxInOrder === playbackOrder.length - 1;
             const nextIdxInOrder = isLastTrack ? 0 : currentIdxInOrder + 1;
 
             return {
@@ -116,8 +113,10 @@ export function audioPlayerReducer(state: T_AudioPlayerState, action: T_AudioPla
 
         case 'PREV_TRACK': {
             const { currentTrackIndex, playbackOrder } = state;
+            if (playbackOrder.length === 0) return state;
+
             const currentIdxInOrder = playbackOrder.indexOf(currentTrackIndex);
-            const prevIdxInOrder = currentIdxInOrder === 0 ? playbackOrder.length - 1 : currentIdxInOrder - 1;
+            const prevIdxInOrder = currentIdxInOrder <= 0 ? playbackOrder.length - 1 : currentIdxInOrder - 1;
 
             return {
                 ...state,

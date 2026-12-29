@@ -70,7 +70,7 @@ const APP_ROUTES = {
         DASHBOARD: '/music/dashboard',
         SEARCH: (query: string = ''): string => {
             const trimmedQuery = query.trim();
-            return `/music/search?q=${encodeURIComponent(trimmedQuery)}`;
+            return `/music/js/search?q=${encodeURIComponent(trimmedQuery)}`;
         },
         PLAYLISTS: '/music/playlists',
         PLAYLIST: (id: string) => `/music/playlists/${id}`,

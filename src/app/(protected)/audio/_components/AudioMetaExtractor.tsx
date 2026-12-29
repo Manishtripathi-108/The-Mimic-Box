@@ -153,7 +153,9 @@ const AudioMetaExtractor = () => {
                             maxFiles={1}
                             maxSizeMB={50}
                             description="MP3, M4A, WAV, FLAC, etc."
-                            onFilesSelected={(files) => setValue('audio', files[0])}
+                            onFilesSelected={(files) => {
+                                if (files[0]) setValue('audio', files[0]);
+                            }}
                             errorMessage={errors.audio?.message || errors.root?.message}
                         />
                     </form>

@@ -1,5 +1,7 @@
 'use client';
 
+import Link from 'next/link';
+
 import { Session } from 'next-auth';
 
 import { ActivityCard, HighlightCard, QuickActionTile, WelcomeBanner } from '@/components/home';
@@ -120,7 +122,7 @@ const recentActivity = [
         title: 'Connect Spotify',
         description: 'Link your account to get started',
         time: 'Pending',
-        href: APP_ROUTES.USER.PROFILE,
+        href: APP_ROUTES.USER.LINKED_ACCOUNTS,
         image: {
             src: '/images/music_service.png',
             alt: 'Activity thumbnail placeholder showing Spotify logo for account connection',
@@ -130,7 +132,7 @@ const recentActivity = [
         title: 'Connect AniList',
         description: 'Sync your anime library',
         time: 'Pending',
-        href: APP_ROUTES.USER.PROFILE,
+        href: APP_ROUTES.USER.LINKED_ACCOUNTS,
         image: {
             src: '/images/anime_service.png',
             alt: 'Activity thumbnail placeholder showing AniList logo for account connection',
@@ -213,10 +215,10 @@ const HomePageView = ({ session }: HomePageViewProps) => {
                         </div>
                         <div className="flex shrink-0 gap-3">
                             <Button asChild variant="highlight" size="lg">
-                                <a href={APP_ROUTES.GAMES.TIC_TAC_TOE.CLASSIC}>Play Classic</a>
+                                <Link href={APP_ROUTES.GAMES.TIC_TAC_TOE.CLASSIC}>Play Classic</Link>
                             </Button>
                             <Button asChild variant="accent" size="lg">
-                                <a href={APP_ROUTES.GAMES.TIC_TAC_TOE.ULTIMATE}>Play Ultimate</a>
+                                <Link href={APP_ROUTES.GAMES.TIC_TAC_TOE.ULTIMATE}>Play Ultimate</Link>
                             </Button>
                         </div>
                     </div>

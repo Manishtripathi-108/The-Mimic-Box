@@ -20,15 +20,19 @@ const MusicTrackPlayBtn = ({ id, context }: { id: string; context: T_AudioSource
 
     const loadAndPlayTrack = async () => {
         const toastId = toast.loading('Loading tracks, please wait...');
-        const tracks = await getPlayableTracks(context);
-        if (!tracks?.length) {
-            toast.error('No valid tracks found. Try Searching instead.', { id: toastId });
-            return;
-        }
+        try {
+            const tracks = await getPlayableTracks(context);
+            if (!tracks?.length) {
+                toast.error('No valid tracks found. Try Searching instead.', { id: toastId });
+                return;
+            }
 
-        setQueue(tracks, context);
-        setTimeout(() => playTrackById(id), 100);
-        toast.success('Tracks loaded and playing', { id: toastId });
+            setQueue(tracks, context);
+            setTimeout(() => playTrackById(id), 100);
+            toast.success('Tracks loaded and playing', { id: toastId });
+        } catch (err) {
+            toast.error((err as Error)?.message || 'Failed to load tracks', { id: toastId });
+        }
     };
 
     const handlePlayPause = async () => {

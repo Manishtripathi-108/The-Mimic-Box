@@ -2,13 +2,16 @@
 
 import dynamic from 'next/dynamic';
 import Image from 'next/image';
+import Link from 'next/link';
 
 import MusicDurationSlider from '@/app/(protected)/music/_components/MusicDurationSlider';
 import { Button } from '@/components/ui/Button';
 import { IMAGE_FALLBACKS } from '@/constants/common.constants';
+import APP_ROUTES from '@/constants/routes/app.routes';
 import { useAudioPlayerContext } from '@/contexts/AudioPlayer.context';
-import useMultiToggle from '@/hooks/useMultiToggle';
+import useHistoryOverlay from '@/hooks/useHistoryOverlay';
 import cn from '@/lib/utils/cn';
+import { formatTimeDuration } from '@/lib/utils/core.utils';
 
 // Lazy-loaded overlays
 const MusicDownloadPopover = dynamic(() => import('@/app/(protected)/music/_components/MusicDownloadPopover'), { ssr: false });
@@ -16,10 +19,10 @@ const MusicQueue = dynamic(() => import('@/app/(protected)/music/_components/Mus
 const MusicLyricsCard = dynamic(() => import('@/app/(protected)/music/_components/MusicLyricsCard'), { ssr: false });
 
 const MusicPlayer = ({ className, onClose }: { className?: string; onClose: () => void }) => {
-    const [toggles, { setDefault: close, toggle }] = useMultiToggle(false, true, {
-        keybinds: { global: 'Escape' },
-        toggleOnKeyTo: false,
-    });
+    const lyricsOverlay = useHistoryOverlay('player-lyrics', { hash: 'player-lyrics' });
+    const queueOverlay = useHistoryOverlay('player-queue', { hash: 'player-queue' });
+    const downloadOverlay = useHistoryOverlay('player-download', { hash: 'player-download' });
+    const infoOverlay = useHistoryOverlay('player-info', { hash: 'player-info' });
 
     const {
         currentTrack,
@@ -47,19 +50,58 @@ const MusicPlayer = ({ className, onClose }: { className?: string; onClose: () =
             aria-label="Music Player"
             className={cn('bg-primary text-text-secondary fixed inset-0 z-100 mx-auto flex h-dvh w-full flex-col sm:z-70', className)}>
             {/* Header */}
-            <header className="bg-secondary flex items-center justify-between p-4">
+            <header className="bg-secondary relative flex items-center justify-between p-4">
                 <Button className="rounded-xl" icon="leftArrow" aria-label="Go Back" onClick={onClose} />
                 <h1 className="text-lg font-medium">Now Playing</h1>
-                <Button className="rounded-xl" icon="info" aria-label="Track Info" />
+                <Button
+                    className="ignore-onClickOutside rounded-xl"
+                    icon="info"
+                    active={infoOverlay.isOpen}
+                    aria-label="Track Info"
+                    onClick={infoOverlay.toggle}
+                />
+                {infoOverlay.isOpen && (
+                    <div
+                        role="dialog"
+                        aria-label="Track information"
+                        className="bg-tertiary shadow-floating-md absolute top-full right-4 z-110 mt-2 w-72 space-y-2 rounded-xl border p-4 text-sm">
+                        <div className="flex items-start justify-between gap-2">
+                            <h2 className="text-text-primary line-clamp-2 font-semibold">{currentTrack.title || 'Unknown Title'}</h2>
+                            <Button size="sm" icon="close" aria-label="Close track info" onClick={infoOverlay.close} />
+                        </div>
+                        <p className="text-text-secondary">
+                            <span className="text-text-primary font-medium">Artist:</span> {currentTrack.artists || 'Unknown Artist'}
+                        </p>
+                        {currentTrack.album && (
+                            <p className="text-text-secondary">
+                                <span className="text-text-primary font-medium">Album:</span> {currentTrack.album}
+                            </p>
+                        )}
+                        {currentTrack.duration != null && currentTrack.duration > 0 && (
+                            <p className="text-text-secondary">
+                                <span className="text-text-primary font-medium">Duration:</span>{' '}
+                                {formatTimeDuration(currentTrack.duration * 1000, 'minutes')}
+                            </p>
+                        )}
+                        {currentTrack.id && (
+                            <Link
+                                href={APP_ROUTES.MUSIC.JS.TRACKS(currentTrack.id)}
+                                onClick={onClose}
+                                className="text-highlight inline-block pt-1 text-xs font-medium underline-offset-2 hover:underline">
+                                View Track Page →
+                            </Link>
+                        )}
+                    </div>
+                )}
             </header>
 
             {/* Album Art */}
             <div className="flex items-center justify-center py-4 sm:flex-1">
-                {toggles.lyrics ? (
+                {lyricsOverlay.isOpen ? (
                     <MusicLyricsCard
                         contentOnly
                         disableClickOutside
-                        onClose={() => close('lyrics')}
+                        onClose={lyricsOverlay.close}
                         className="relative h-75 w-full bg-transparent p-0 shadow-none sm:-mt-20 sm:h-150"
                     />
                 ) : (
@@ -67,7 +109,7 @@ const MusicPlayer = ({ className, onClose }: { className?: string; onClose: () =
                         src={coverImage}
                         width={300}
                         height={300}
-                        onClick={() => toggle('lyrics')}
+                        onClick={lyricsOverlay.toggle}
                         className="shadow-floating-md aspect-square cursor-pointer rounded-xl border object-cover sm:size-108"
                         alt={currentTrack?.title || 'Album Art'}
                         priority
@@ -127,13 +169,13 @@ const MusicPlayer = ({ className, onClose }: { className?: string; onClose: () =
                         {/* Download */}
                         <Button
                             variant="ghost"
-                            onClick={() => toggle('download')}
+                            onClick={downloadOverlay.toggle}
                             aria-label="Download"
                             icon="download"
-                            active={toggles.download}
+                            active={downloadOverlay.isOpen}
                             className="ignore-onClickOutside"
                         />
-                        {toggles.download && <MusicDownloadPopover onClose={() => close('download')} downloadCurrent className="bottom-full z-100" />}
+                        {downloadOverlay.isOpen && <MusicDownloadPopover onClose={downloadOverlay.close} downloadCurrent className="bottom-full z-100" />}
 
                         {/* Play/Pause row */}
                         <div className="flex w-full items-center justify-between py-1">
@@ -164,26 +206,26 @@ const MusicPlayer = ({ className, onClose }: { className?: string; onClose: () =
                     <div className="flex flex-col items-center justify-between">
                         <Button
                             size="xl"
-                            onClick={() => toggle('queue')}
+                            onClick={queueOverlay.toggle}
                             aria-label="Open Queue"
                             icon="musicQueue"
-                            active={toggles.queue}
+                            active={queueOverlay.isOpen}
                             className="ignore-onClickOutside"
                         />
                         <Button
                             size="xl"
-                            onClick={() => toggle('lyrics')}
+                            onClick={lyricsOverlay.toggle}
                             aria-label="Open Lyrics"
                             icon="lyrics"
-                            active={toggles.lyrics}
-                            className={`ignore-onClickOutside ${toggles.lyrics ? 'text-highlight' : ''}`}
+                            active={lyricsOverlay.isOpen}
+                            className={`ignore-onClickOutside ${lyricsOverlay.isOpen ? 'text-highlight' : ''}`}
                         />
                     </div>
                 </div>
             </div>
 
             {/* Overlays */}
-            {toggles.queue && <MusicQueue onClose={() => close('queue')} className="fixed inset-0 z-100" />}
+            {queueOverlay.isOpen && <MusicQueue onClose={queueOverlay.close} className="fixed inset-0 z-100" />}
         </section>
     );
 };

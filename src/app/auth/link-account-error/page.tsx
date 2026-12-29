@@ -27,11 +27,13 @@ const LinkAccountError = () => {
     const error = searchParams.get('error');
     const errorDescription = searchParams.get('error_description');
     const linkAccountType = searchParams.get('linkAccountType');
+    const isValidProvider =
+        linkAccountType !== null && Object.values(LinkedAccountProvider).includes(linkAccountType as LinkedAccountProvider);
     const errorMessage = ErrorHandler.getMessage(error);
 
     return (
         <ErrorCard message={errorDescription || errorMessage}>
-            {linkAccountType && (
+            {isValidProvider && (
                 <Button asChild>
                     <ConnectAccount className="button" account={linkAccountType as LinkedAccountProvider} callBackUrl={APP_ROUTES.ROOT} />
                 </Button>

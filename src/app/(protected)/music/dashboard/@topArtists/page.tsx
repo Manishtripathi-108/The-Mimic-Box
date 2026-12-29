@@ -13,7 +13,7 @@ const Page = async () => {
     return (
         <HorizontalScrollSection title="Top Artists">
             {res.payload.items.map((item) => (
-                <LinkCard key={item.id} icon="play" title={item.name} thumbnailUrl={item.images[0].url} href={APP_ROUTES.MUSIC.ARTISTS(item.id)} />
+                <LinkCard key={item.id} icon="play" title={item.name} thumbnailUrl={item.images?.[0]?.url} href={APP_ROUTES.MUSIC.ARTISTS(item.id)} />
             ))}
         </HorizontalScrollSection>
     );

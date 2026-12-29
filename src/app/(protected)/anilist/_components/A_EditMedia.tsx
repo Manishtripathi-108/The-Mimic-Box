@@ -70,7 +70,7 @@ const A_EditMedia = ({ token, entry }: { token: string; entry: AnilistMediaEntry
         <>
             <div
                 className="relative h-44 rounded-t-lg bg-cover bg-center after:absolute after:inset-0 after:bg-gradient-to-t after:from-black/60 after:to-transparent md:h-64"
-                style={{ backgroundImage: `url(${entry.media?.bannerImage})` }}
+                style={entry.media?.bannerImage ? { backgroundImage: `url(${entry.media.bannerImage})` } : undefined}
             />
 
             <div className="bg-primary shadow-neumorphic-inset-xs relative -mt-24 ml-5 max-w-40 rounded-lg border p-3">
@@ -108,7 +108,7 @@ const A_EditMedia = ({ token, entry }: { token: string; entry: AnilistMediaEntry
                         </Select>
                     </FormField>
 
-                    <FormField label="Status" error={errors.progress?.message}>
+                    <FormField label="Progress" error={errors.progress?.message}>
                         <Input type="number" disabled={isToggling || isSubmitting} {...register('progress')} />
                     </FormField>
                 </div>

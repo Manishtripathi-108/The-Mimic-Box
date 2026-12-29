@@ -49,13 +49,14 @@ const DownloadModal = ({ className }: { className?: string }) => {
                 open
                     ? 'ignore-onClickOutside inset-0 h-dvh sm:inset-auto sm:top-24 sm:right-10 sm:max-h-[60vh] sm:w-full sm:max-w-sm'
                     : 'top-24 right-10'
-            )}
-            aria-modal="true"
-            role="dialog"
-            aria-labelledby="download-progress-title">
+            )}>
             <AnimatePresence>
                 {open ? (
                     <motion.div
+                        ref={rootRef}
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="download-progress-title"
                         initial={{ opacity: 0, y: -20 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -20 }}
@@ -63,7 +64,9 @@ const DownloadModal = ({ className }: { className?: string }) => {
                         className="bg-secondary flex h-full flex-col overflow-hidden shadow-lg sm:rounded-2xl">
                         <Card className="h-full gap-0 rounded-none sm:rounded-2xl">
                             <CardHeader className="px-4 py-3">
-                                <CardTitle className="font-alegreya text-lg tracking-wide">Download Progress</CardTitle>
+                                <CardTitle id="download-progress-title" className="font-alegreya text-lg tracking-wide">
+                                    Download Progress
+                                </CardTitle>
                                 <CardAction>
                                     <Button title="Close modal" aria-label="Close modal" onClick={closeModal} icon="close" />
                                 </CardAction>
@@ -82,7 +85,7 @@ const DownloadModal = ({ className }: { className?: string }) => {
                                     </Button>
                                 </div>
 
-                                <div ref={rootRef} className="sm:scrollbar-thin flex-1 space-y-2 overflow-y-auto px-4 pt-2 pb-10">
+                                <div className="sm:scrollbar-thin flex-1 space-y-2 overflow-y-auto px-4 pt-2 pb-10">
                                     {downloads.slice(0, visibleCount).map((file) => (
                                         <DownloadItem key={file.id} file={file} onCancel={() => cancelDownload(file.id)} />
                                     ))}

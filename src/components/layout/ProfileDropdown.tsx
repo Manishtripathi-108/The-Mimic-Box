@@ -95,14 +95,8 @@ const ProfileDropdown = () => {
                                 <Icon icon="link" className="size-5" />
                                 <span>Linked Accounts</span>
                             </Link>
-                            <Link
-                                onClick={hide}
-                                href={APP_ROUTES.USER.SETTINGS}
-                                className="hover:bg-primary hover:text-text-primary flex w-full cursor-pointer items-center gap-x-3 rounded-lg px-3 py-2">
-                                <Icon icon="settings" className="size-5" />
-                                <span>Settings</span>
-                            </Link>
                             <button
+                                type="button"
                                 onClick={() => cycleTheme()}
                                 className="hover:bg-primary hover:text-text-primary flex w-full cursor-pointer items-center gap-x-3 rounded-lg px-3 py-2">
                                 <Icon icon={nextTheme === 'system' ? 'desktop' : nextTheme === 'dark' ? 'moon' : 'sun'} className="size-5" />
@@ -119,9 +113,8 @@ const ProfileDropdown = () => {
 
                         <hr className="mt-2 mb-1" />
 
-                        <div className="text-text-secondary text-center text-xs">
-                            <div className="inline hover:underline">Privacy Policy</div> •{' '}
-                            <div className="inline hover:underline">Terms of Service</div>
+                        <div className="text-text-secondary/70 text-center text-xs">
+                            <span>Privacy Policy</span> • <span>Terms of Service</span>
                         </div>
                     </motion.div>
                 )}

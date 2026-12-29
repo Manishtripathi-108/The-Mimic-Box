@@ -101,10 +101,12 @@ const AudioFileConverter = () => {
                 if (!isDuplicate) validFiles.push(file);
             }
 
-            const updatedFiles = [...files, ...validFiles].slice(0, MAX_FILES);
+            const remainingSlots = Math.max(0, MAX_FILES - files.length);
+            const acceptedFiles = validFiles.slice(0, remainingSlots);
+            const updatedFiles = [...files, ...acceptedFiles];
             setValue('files', updatedFiles);
 
-            validFiles.forEach(() => append(defaultValues.global));
+            acceptedFiles.forEach(() => append(defaultValues.global));
 
             if (!Array.isArray(event)) {
                 (event as React.ChangeEvent<HTMLInputElement>).target.value = '';
@@ -265,11 +267,12 @@ const AudioFileConverter = () => {
                                             label="Quality (kbps):"
                                             labelClassName="font-alegreya text-base  tracking-wide"
                                             error={errors.global?.audio?.bitrate?.message}>
-                                            <Slider {...register('global.audio.bitrate')} step={64} min={64} max={320} className="margin: 0.5" />
+                                            <Slider {...register('global.audio.bitrate')} step={64} min={64} max={320} className="my-2" />
                                         </FormField>
                                         <div className="mt-2 flex justify-between text-sm">
                                             {AUDIO_BITRATE_OPTIONS.map(({ label, value }) => (
                                                 <button
+                                                    type="button"
                                                     key={value}
                                                     className={`cursor-pointer text-xs transition-transform duration-300 ease-in-out ${
                                                         Number(globalSettings.audio.bitrate) === value

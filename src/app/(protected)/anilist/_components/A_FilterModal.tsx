@@ -110,7 +110,7 @@ const A_FilterModal = ({ filters, setFilters }: { filters: AnilistMediaFilters; 
                 {/* Sort & Year */}
                 <div className="flex gap-4">
                     {/* Sort By */}
-                    <FormField label="Sort By:" error={errors.status?.message} labelClassName="font-alegreya text-base">
+                    <FormField label="Sort By:" error={errors.sort?.message} labelClassName="font-alegreya text-base">
                         <Select {...register('sort')} className="capitalize *:capitalize">
                             {AnilistMediaSortOptionsSchema.options.map((o) => (
                                 <option key={o} value={o}>

@@ -75,12 +75,12 @@ export const AudioMetaTagsSchema = z.object({
 
 export const LyricsQuerySchema = z
     .object({
-        id: z.coerce.number().optional(),
+        id: z.preprocess((val) => (val === '' || val === null ? undefined : val), z.coerce.number().optional()),
         q: z.string().optional(),
         trackName: z.string().optional(),
         artistName: z.string().optional(),
         albumName: z.string().optional(),
-        duration: z.coerce.number().optional(),
+        duration: z.preprocess((val) => (val === '' || val === null ? undefined : val), z.coerce.number().positive('Duration must be positive').optional()),
     })
     .refine((data) => data.id !== undefined || (data.q && data.q.trim() !== '') || (data.trackName && data.trackName.trim() !== ''), {
         error: 'At least one of the following fields must be provided: track name, search query, or Lrclib ID.',

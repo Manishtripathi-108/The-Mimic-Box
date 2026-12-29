@@ -52,7 +52,7 @@ const MusicTrackPage = ({ imageUrl, title, artists, album, description, context 
                         </Link>
                     </p>
 
-                    {description.length && (
+                    {description.length > 0 && (
                         <div className="text-text-secondary mt-4 flex flex-wrap items-center justify-center gap-4 text-sm">
                             {description.map((desc, idx) => (
                                 <span key={idx} className="text-text-secondary flex">

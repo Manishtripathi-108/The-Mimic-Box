@@ -10,7 +10,8 @@ import { getMonthName } from '@/lib/utils/client.utils';
 
 const MediaDetail = ({ media }: { media: AnilistMediaWithRecommendations }) => {
     const { title, startDate, bannerImage, coverImage, recommendations } = media;
-    const formattedDate = `${startDate.day} ${getMonthName(startDate.month || 1)} ${startDate.year}`;
+    const formattedDate =
+        [startDate?.day, startDate?.month ? getMonthName(startDate.month) : null, startDate?.year].filter(Boolean).join(' ') || 'Unknown';
 
     return (
         <main className="bg-primary text-text-primary min-h-screen" itemScope itemType="https://schema.org/CreativeWork">

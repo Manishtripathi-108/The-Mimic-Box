@@ -34,7 +34,7 @@ const Page = async () => {
                             icon="play"
                             title={playlist.name}
                             sub={`${playlist.tracks.total} tracks`}
-                            thumbnailUrl={playlist.images[0].url}
+                            thumbnailUrl={playlist.images?.[0]?.url}
                             href={APP_ROUTES.MUSIC.PLAYLIST(playlist.id)}
                         />
                     ))}

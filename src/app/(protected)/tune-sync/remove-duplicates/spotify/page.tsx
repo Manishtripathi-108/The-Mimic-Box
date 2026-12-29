@@ -33,7 +33,7 @@ const Page = async () => {
     return (
         <main className="bg-primary p-2 sm:p-6">
             <SpotifyPolicyNotice />
-            <h1 className="text-highlight font-alegreya mb-6 text-center text-3xl font-bold sm:text-4xl">Choose a Playlists to remove duplicates</h1>
+            <h1 className="text-highlight font-alegreya mb-6 text-center text-3xl font-bold sm:text-4xl">Choose a Playlist to remove duplicates</h1>
             {sortedPlaylists.length === 0 ? (
                 <NoDataCard className="w-full max-w-2xl" message="You don't have any playlists yet." />
             ) : (
@@ -44,7 +44,7 @@ const Page = async () => {
                             icon="open"
                             title={playlist.name}
                             sub={`${playlist.tracks.total} tracks`}
-                            thumbnailUrl={playlist.images[0].url}
+                            thumbnailUrl={playlist.images?.[0]?.url}
                             href={APP_ROUTES.TUNE_SYNC.REMOVE_DUPLICATES.SPOTIFY_PLAYLIST(playlist.id)}
                         />
                     ))}

@@ -62,7 +62,7 @@ const Page = async ({ params }: { params: Promise<{ id: string }> }) => {
                             <Link href={APP_ROUTES.MUSIC.JS.ARTISTS(artist.id)} className="text-text-primary hover:underline">
                                 {artist.name}
                             </Link>
-                            {idx < artists.primary.length - 1 ? ', ' : ''}
+                            {idx < artists.all.length - 1 ? ', ' : ''}
                         </span>
                     )) || 'Unknown'}
                 </>

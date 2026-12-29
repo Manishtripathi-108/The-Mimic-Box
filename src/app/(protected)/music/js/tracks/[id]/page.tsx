@@ -10,7 +10,7 @@ export const generateMetadata = async ({ params }: { params: Promise<{ id: strin
     const { id } = await params;
     const res = await saavnGetSongDetails(id);
 
-    if (!res.success || !res.payload) {
+    if (!res.success || !res.payload?.length) {
         return {
             title: 'Track Not Found',
             description: 'The requested track could not be found.',
@@ -43,7 +43,7 @@ const Page = async ({ params }: { params: Promise<{ id: string }> }) => {
     const { id } = await params;
     const res = await saavnGetSongDetails(id);
 
-    if (!res.success || !res.payload) {
+    if (!res.success || !res.payload?.length) {
         return <ErrorCard message={res.message || 'Failed to fetch track'} />;
     }
 

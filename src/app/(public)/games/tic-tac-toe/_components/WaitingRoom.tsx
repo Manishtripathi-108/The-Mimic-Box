@@ -13,10 +13,11 @@ const WaitingRoom = () => {
 
     // Share room code
     const shareRoom = () => {
+        const origin = typeof window !== 'undefined' ? window.location.origin : '';
         shareUrl({
             title: `Join my Tic Tac Toe game: ${gameRoomName}`,
             text: `Use this room Id to join: ${gameRoomId}`,
-            url: `${APP_ROUTES.GAMES.TIC_TAC_TOE.ONLINE}?roomId=${gameRoomId}`,
+            url: `${origin}${APP_ROUTES.GAMES.TIC_TAC_TOE.ONLINE}?roomId=${gameRoomId}`,
         });
     };
 
@@ -103,7 +104,7 @@ const WaitingRoom = () => {
                     onClick={() => startMatch()}
                     disabled={!(playerXData.id && playerOData.id)}
                     variant="highlight"
-                    className={`disabled:${!(playerXData.id && playerOData.id) ? 'cursor-not-allowed' : ''}`}>
+                    className={!(playerXData.id && playerOData.id) ? 'cursor-not-allowed' : ''}>
                     Start Game
                 </Button>
                 <Button onClick={() => leaveRoom()} variant="danger" title="Exit Room">

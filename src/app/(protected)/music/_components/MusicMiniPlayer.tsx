@@ -1,6 +1,6 @@
 'use client';
 
-import { memo } from 'react';
+import { memo, useEffect } from 'react';
 
 import dynamic from 'next/dynamic';
 import Image from 'next/image';
@@ -9,7 +9,7 @@ import MusicDurationSlider from '@/app/(protected)/music/_components/MusicDurati
 import { Button } from '@/components/ui/Button';
 import { IMAGE_FALLBACKS } from '@/constants/common.constants';
 import { useAudioPlayerContext } from '@/contexts/AudioPlayer.context';
-import useMultiToggle from '@/hooks/useMultiToggle';
+import useHistoryOverlay from '@/hooks/useHistoryOverlay';
 
 // Lazy-loaded components
 const MusicDownloadPopover = dynamic(() => import('@/app/(protected)/music/_components/MusicDownloadPopover'), { ssr: false });
@@ -18,10 +18,16 @@ const MusicQueue = dynamic(() => import('@/app/(protected)/music/_components/Mus
 const MusicLyricsCard = dynamic(() => import('@/app/(protected)/music/_components/MusicLyricsCard'), { ssr: false });
 
 const MusicMiniPlayer = () => {
-    const [show, { setDefault: close, toggle }] = useMultiToggle(false, true, {
-        keybinds: { global: 'Escape' },
-        toggleOnKeyTo: false,
-    });
+    const playerOverlay = useHistoryOverlay('music-player', { hash: 'player' });
+    const lyricsOverlay = useHistoryOverlay('mini-lyrics', { hash: 'lyrics' });
+    const queueOverlay = useHistoryOverlay('mini-queue', { hash: 'queue' });
+    const downloadOverlay = useHistoryOverlay('mini-download', { hash: 'download' });
+
+    useEffect(() => {
+        if (!playerOverlay.isOpen && typeof document !== 'undefined' && document.fullscreenElement) {
+            document.exitFullscreen?.().catch(() => {});
+        }
+    }, [playerOverlay.isOpen]);
 
     const {
         currentTrack,
@@ -46,12 +52,12 @@ const MusicMiniPlayer = () => {
 
     return (
         <>
-            {show.musicPlayer && <MusicPlayer onClose={() => close('musicPlayer')} />}
+            {playerOverlay.isOpen && <MusicPlayer onClose={playerOverlay.close} />}
 
             <footer className="@container fixed bottom-2 left-1/2 z-80 w-full -translate-x-1/2">
                 <section className="shadow-floating-sm text-text-secondary bg-gradient-secondary-to-tertiary flex w-full flex-wrap items-center justify-between gap-2 rounded-full p-2 @md:px-4">
                     {/* Track Info */}
-                    <div onClick={() => toggle('musicPlayer')} className="flex min-w-0 flex-1 cursor-pointer items-center gap-3">
+                    <div onClick={playerOverlay.toggle} className="flex min-w-0 flex-1 cursor-pointer items-center gap-3">
                         <Image
                             src={currentTrack.covers?.[0]?.url || IMAGE_FALLBACKS.AUDIO_COVER}
                             alt={currentTrack.title || 'Album Art'}
@@ -76,15 +82,15 @@ const MusicMiniPlayer = () => {
                                 <Button
                                     variant="ghost"
                                     title="Lyrics"
-                                    onClick={() => toggle('lyrics')}
+                                    onClick={lyricsOverlay.toggle}
                                     aria-label="Open Lyrics"
                                     icon="lyrics"
-                                    active={show.lyrics}
+                                    active={lyricsOverlay.isOpen}
                                     className="ignore-onClickOutside"
                                 />
-                                {show.lyrics && (
+                                {lyricsOverlay.isOpen && (
                                     <MusicLyricsCard
-                                        onClose={() => close('lyrics')}
+                                        onClose={lyricsOverlay.close}
                                         className="right-1/2 bottom-full z-60 mb-6 max-h-[60vh] w-sm translate-x-1/2"
                                     />
                                 )}
@@ -123,20 +129,20 @@ const MusicMiniPlayer = () => {
 
                             {/* Download */}
                             <div className="relative hidden items-center @md:flex" id="download-popover-container">
-                                {show.download && (
+                                {downloadOverlay.isOpen && (
                                     <MusicDownloadPopover
-                                        onClose={() => close('download')}
+                                        onClose={downloadOverlay.close}
                                         downloadCurrent
                                         className="right-1/2 bottom-full z-60 mb-4"
                                     />
                                 )}
                                 <Button
                                     title="Download"
-                                    onClick={() => toggle('download')}
+                                    onClick={downloadOverlay.toggle}
                                     variant="ghost"
                                     aria-label="Download"
                                     icon="download"
-                                    active={show.download}
+                                    active={downloadOverlay.isOpen}
                                     className="ignore-onClickOutside"
                                 />
                             </div>
@@ -176,14 +182,14 @@ const MusicMiniPlayer = () => {
                                 variant="ghost"
                                 title="Open Queue"
                                 aria-label="Open Queue"
-                                onClick={() => toggle('queue')}
+                                onClick={queueOverlay.toggle}
                                 icon="musicQueue"
-                                active={show.queue}
+                                active={queueOverlay.isOpen}
                                 className="ignore-onClickOutside"
                             />
-                            {show.queue && (
+                            {queueOverlay.isOpen && (
                                 <MusicQueue
-                                    onClose={() => close('queue')}
+                                    onClose={queueOverlay.close}
                                     className="right-0 bottom-full z-60 mb-8 max-h-[60vh] w-sm origin-bottom-right"
                                 />
                             )}
@@ -203,17 +209,19 @@ const MusicMiniPlayer = () => {
                         {/* Full Screen */}
                         <Button
                             onClick={() => {
-                                if (show.musicPlayer || document.fullscreenElement) {
-                                    document.exitFullscreen();
+                                if (playerOverlay.isOpen || document.fullscreenElement) {
+                                    if (document.fullscreenElement) {
+                                        document.exitFullscreen?.().catch(() => {});
+                                    }
                                 } else {
-                                    document.documentElement.requestFullscreen();
+                                    document.documentElement.requestFullscreen?.().catch(() => {});
                                 }
-                                toggle('musicPlayer');
+                                playerOverlay.toggle();
                             }}
                             variant="ghost"
-                            title={show.musicPlayer ? 'Exit Full Screen' : 'Enter Full Screen'}
-                            aria-label={show.musicPlayer ? 'Exit Full Screen' : 'Enter Full Screen'}
-                            icon={show.musicPlayer ? 'quitFullscreen' : 'fullscreen'}
+                            title={playerOverlay.isOpen ? 'Exit Full Screen' : 'Enter Full Screen'}
+                            aria-label={playerOverlay.isOpen ? 'Exit Full Screen' : 'Enter Full Screen'}
+                            icon={playerOverlay.isOpen ? 'quitFullscreen' : 'fullscreen'}
                         />
                     </div>
                 </section>

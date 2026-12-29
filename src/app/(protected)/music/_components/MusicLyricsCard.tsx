@@ -10,6 +10,7 @@ import API_ROUTES from '@/constants/routes/api.routes';
 import { useAudioPlayerContext } from '@/contexts/AudioPlayer.context';
 import { useClickOutside } from '@/hooks/useClickOutside';
 import useSafeApiCall from '@/hooks/useSafeApiCall';
+import { copyToClipboard } from '@/lib/utils/client.utils';
 import cn from '@/lib/utils/cn';
 
 type Props = {
@@ -42,6 +43,31 @@ const MusicLyricsCard = ({ className, onClose, contentOnly = false, disableClick
     const { currentTrack, getAudioElement } = useAudioPlayerContext();
     const { isPending, makeApiCall, data } = useSafeApiCall<null, string>();
     const [textSize, setTextSize] = useState(1);
+    const [copied, setCopied] = useState(false);
+    const copyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+    const unavailableMessage = useMemo(() => {
+        const key = currentTrack?.id || currentTrack?.title || 'default';
+        let hash = 0;
+        for (let i = 0; i < key.length; i++) hash = (hash + key.charCodeAt(i)) % LYRICS_UNAVAILABLE_MESSAGES.length;
+        return LYRICS_UNAVAILABLE_MESSAGES[hash];
+    }, [currentTrack?.id, currentTrack?.title]);
+
+    useEffect(() => {
+        return () => {
+            if (copyTimeoutRef.current) clearTimeout(copyTimeoutRef.current);
+        };
+    }, []);
+
+    const handleCopyLyrics = useCallback(async () => {
+        if (!data) return;
+        const ok = await copyToClipboard(data);
+        if (ok) {
+            setCopied(true);
+            if (copyTimeoutRef.current) clearTimeout(copyTimeoutRef.current);
+            copyTimeoutRef.current = setTimeout(() => setCopied(false), 2000);
+        }
+    }, [data]);
 
     const fetchLyrics = useCallback(() => {
         if (!currentTrack) return;
@@ -96,6 +122,11 @@ const MusicLyricsCard = ({ className, onClose, contentOnly = false, disableClick
     }, [fetchLyrics]);
 
     useEffect(() => {
+        activeIndexRef.current = null;
+        lineRefs.current = [];
+    }, [parsedLyrics]);
+
+    useEffect(() => {
         if (!audio || !isSynced) return;
 
         audio.addEventListener('timeupdate', updateLyricsHighlight);
@@ -129,17 +160,39 @@ const MusicLyricsCard = ({ className, onClose, contentOnly = false, disableClick
                     <CardDescription className="truncate text-xs">
                         {currentTrack?.title} - {currentTrack?.artists}
                     </CardDescription>
-                    <CardAction>
-                        <Button icon="close" title="Close lyrics" aria-label="Close lyrics" onClick={onClose} />
-                        <Button aria-label="Change text size" onClick={changeTextSize}>
+                    <CardAction className="flex items-center gap-1.5">
+                        {data && (
+                            <Button
+                                size="sm"
+                                variant={copied ? 'success' : 'secondary'}
+                                icon={copied ? 'success' : 'copy'}
+                                title={copied ? 'Copied!' : 'Copy lyrics'}
+                                aria-label={copied ? 'Copied lyrics' : 'Copy lyrics'}
+                                onClick={handleCopyLyrics}
+                            />
+                        )}
+                        <Button size="sm" aria-label="Change text size" onClick={changeTextSize}>
                             {textSize}
                         </Button>
+                        <Button size="sm" icon="close" title="Close lyrics" aria-label="Close lyrics" onClick={onClose} />
                     </CardAction>
                 </CardHeader>
             ) : (
-                <Button size="sm" className="absolute top-4 right-4 z-80 sm:top-6" aria-label="Change text size" onClick={changeTextSize}>
-                    {textSize}
-                </Button>
+                <div className="absolute top-4 right-4 z-80 flex items-center gap-2 sm:top-6">
+                    {data && (
+                        <Button
+                            size="sm"
+                            variant={copied ? 'success' : 'secondary'}
+                            icon={copied ? 'success' : 'copy'}
+                            title={copied ? 'Copied!' : 'Copy lyrics'}
+                            aria-label={copied ? 'Copied lyrics' : 'Copy lyrics'}
+                            onClick={handleCopyLyrics}
+                        />
+                    )}
+                    <Button size="sm" aria-label="Change text size" onClick={changeTextSize}>
+                        {textSize}
+                    </Button>
+                </div>
             )}
 
             <CardContent
@@ -165,7 +218,7 @@ const MusicLyricsCard = ({ className, onClose, contentOnly = false, disableClick
                         <div className="text-center whitespace-pre-wrap">{data}</div>
                     )
                 ) : (
-                    <div className="text-center">{LYRICS_UNAVAILABLE_MESSAGES[Math.floor(Math.random() * LYRICS_UNAVAILABLE_MESSAGES.length)]}</div>
+                    <div className="text-center">{unavailableMessage}</div>
                 )}
             </CardContent>
         </Card>

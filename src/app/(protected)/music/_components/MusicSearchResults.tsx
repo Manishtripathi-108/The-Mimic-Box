@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState, useTransition } from 'react';
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 
 import { saavnSearchAlbums, saavnSearchArtists, saavnSearchPlaylists, saavnSearchSongs } from '@/actions/saavn.actions';
 import MusicTrackCard from '@/app/(protected)/music/_components/MusicTrackCard';
@@ -17,50 +17,63 @@ import { T_SaavnSearchPlaylist } from '@/lib/types/saavn/search.types';
 
 type Tab = 'songs' | 'albums' | 'artists' | 'playlists';
 
-const TABS: { key: Tab; label: string; icon: string }[] = [
-    { key: 'songs', label: 'Songs', icon: 'music' },
-    { key: 'albums', label: 'Albums', icon: 'album' },
-    { key: 'artists', label: 'Artists', icon: 'artist' },
-    { key: 'playlists', label: 'Playlists', icon: 'playlist' },
+const TABS: { key: Tab; label: string }[] = [
+    { key: 'songs', label: 'Songs' },
+    { key: 'albums', label: 'Albums' },
+    { key: 'artists', label: 'Artists' },
+    { key: 'playlists', label: 'Playlists' },
 ];
 
 const MusicSearchResults = () => {
     const searchParams = useSearchParams();
-    const router = useRouter();
     const query = searchParams.get('q') || '';
 
     const [activeTab, setActiveTab] = useState<Tab>('songs');
     const [isPending, startTransition] = useTransition();
+    const [error, setError] = useState<string | null>(null);
 
     const [songs, setSongs] = useState<T_SaavnSearchSong | null>(null);
     const [albums, setAlbums] = useState<T_SaavnSearchAlbum | null>(null);
     const [artists, setArtists] = useState<T_SaavnSearchArtist | null>(null);
     const [playlists, setPlaylists] = useState<T_SaavnSearchPlaylist | null>(null);
 
+    useEffect(() => {
+        setSongs(null);
+        setAlbums(null);
+        setArtists(null);
+        setPlaylists(null);
+        setError(null);
+    }, [query]);
+
     const fetchResults = useCallback(
         (tab: Tab, searchQuery: string) => {
             if (!searchQuery.trim()) return;
 
+            setError(null);
             startTransition(async () => {
                 switch (tab) {
                     case 'songs': {
                         const res = await saavnSearchSongs({ query: searchQuery, limit: 30 });
                         if (res.success) setSongs(res.payload);
+                        else setError(res.message || 'Failed to search songs.');
                         break;
                     }
                     case 'albums': {
                         const res = await saavnSearchAlbums({ query: searchQuery, limit: 30 });
                         if (res.success) setAlbums(res.payload);
+                        else setError(res.message || 'Failed to search albums.');
                         break;
                     }
                     case 'artists': {
                         const res = await saavnSearchArtists({ query: searchQuery, limit: 30 });
                         if (res.success) setArtists(res.payload);
+                        else setError(res.message || 'Failed to search artists.');
                         break;
                     }
                     case 'playlists': {
                         const res = await saavnSearchPlaylists({ query: searchQuery, limit: 30 });
                         if (res.success) setPlaylists(res.payload);
+                        else setError(res.message || 'Failed to search playlists.');
                         break;
                     }
                 }
@@ -113,6 +126,11 @@ const MusicSearchResults = () => {
                     <div className="text-text-secondary flex h-40 items-center justify-center gap-2">
                         <Icon icon="loading" className="size-8" />
                         Searching...
+                    </div>
+                ) : error ? (
+                    <div className="text-danger flex h-40 flex-col items-center justify-center gap-2 text-center">
+                        <Icon icon="warning" className="size-10" />
+                        <p>{error}</p>
                     </div>
                 ) : (
                     <>

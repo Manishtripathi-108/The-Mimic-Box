@@ -17,7 +17,7 @@ const Page = async () => {
                     key={item.id}
                     icon="play"
                     title={item.name}
-                    thumbnailUrl={item.album.images[0].url}
+                    thumbnailUrl={item.album.images?.[0]?.url}
                     href={APP_ROUTES.MUSIC.TRACKS(item.id)}
                 />
             ))}

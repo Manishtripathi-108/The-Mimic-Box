@@ -1,5 +1,7 @@
 'use client';
 
+import { useEffect, useState } from 'react';
+
 import Image from 'next/image';
 
 import { motion } from 'motion/react';
@@ -19,8 +21,12 @@ const getGreeting = () => {
 };
 
 const WelcomeBanner = ({ user }: WelcomeBannerProps) => {
-    const greeting = getGreeting();
+    const [greeting, setGreeting] = useState('Welcome back');
     const firstName = user?.name || 'there';
+
+    useEffect(() => {
+        setGreeting(getGreeting());
+    }, []);
 
     return (
         <motion.section

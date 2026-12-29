@@ -35,12 +35,27 @@ export const shareUrl = async ({ url, title, text, fallback = true }: { url: str
     }
 };
 
-export const copyToClipboard = async (text: string, showToast = true) => {
+export const copyToClipboard = async (text: string, showToast = true): Promise<boolean> => {
     try {
         await navigator.clipboard.writeText(text);
         if (showToast) toast.success('Copied to clipboard');
+        return true;
     } catch (error) {
         console.error('Error copying to clipboard:', error);
         if (showToast) toast.error('Failed to copy. Please try again.');
+        return false;
     }
+};
+
+export const sanitizeCallbackUrl = (rawUrl: string | null | undefined, fallback: string): string => {
+    if (!rawUrl) return fallback;
+    try {
+        const decoded = decodeURIComponent(rawUrl);
+        if (decoded.startsWith('/') && !decoded.startsWith('//')) {
+            return decoded;
+        }
+    } catch {
+        // Malformed URI encoding
+    }
+    return fallback;
 };

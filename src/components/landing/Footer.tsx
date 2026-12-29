@@ -11,7 +11,7 @@ const footerLinks = {
         { name: 'Audio Tools', href: APP_ROUTES.AUDIO.CONVERTER },
     ],
     resources: [
-        { name: 'Tune Sync', href: APP_ROUTES.TUNE_SYNC.ROOT },
+        { name: 'Tune Sync', href: APP_ROUTES.TUNE_SYNC.REMOVE_DUPLICATES.ROOT },
         { name: 'Search Lyrics', href: APP_ROUTES.AUDIO.SEARCH_LYRICS },
         { name: 'Tags Editor', href: APP_ROUTES.AUDIO.TAGS_EDITOR },
     ],

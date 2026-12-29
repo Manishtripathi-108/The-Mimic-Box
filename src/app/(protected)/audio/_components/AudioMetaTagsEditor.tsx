@@ -96,7 +96,7 @@ const AudioMetaTagsEditor: React.FC<Props> = ({ metaTags, coverImage, audioFileN
 
             if (response.success) {
                 toast.success('Metadata updated successfully!');
-                downloadFile(response.payload.fileName, response.payload.fileName);
+                downloadFile(response.payload.downloadUrl, response.payload.fileName);
                 onSuccess();
                 reset();
             } else {
@@ -135,7 +135,10 @@ const AudioMetaTagsEditor: React.FC<Props> = ({ metaTags, coverImage, audioFileN
                                     const file = e.target.files?.[0];
                                     if (file) {
                                         field.onChange(file);
-                                        setCover(URL.createObjectURL(file));
+                                        setCover((prev) => {
+                                            if (prev?.startsWith('blob:')) URL.revokeObjectURL(prev);
+                                            return URL.createObjectURL(file);
+                                        });
                                     }
                                 }}
                             />
@@ -165,7 +168,7 @@ const AudioMetaTagsEditor: React.FC<Props> = ({ metaTags, coverImage, audioFileN
                         ) : (
                             <FormField
                                 key={key}
-                                label={key.replace('_', ' ')}
+                                label={key.replaceAll('_', ' ')}
                                 error={errors[key as keyof T_AudioMetaTags]?.message}
                                 className={config.className}>
                                 <Input type={config.type} placeholder={config.placeholder} {...register(key as keyof T_AudioMetaTags)} />

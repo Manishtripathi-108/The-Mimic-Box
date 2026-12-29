@@ -9,6 +9,7 @@ import { signIn } from 'next-auth/react';
 import { Button } from '@/components/ui/Button';
 import Icon from '@/components/ui/Icon';
 import { DEFAULT_AUTH_REDIRECT } from '@/constants/routes/auth.routes';
+import { sanitizeCallbackUrl } from '@/lib/utils/client.utils';
 
 const Layout = ({ children }: { children: React.ReactNode }) => {
     return (
@@ -26,7 +27,7 @@ const AuthLayoutWrapper = ({ children }: { children: React.ReactNode }) => {
 
     const signInSocial = async (provider: 'google' | 'github') => {
         await signIn(provider, {
-            callbackUrl: callBackUrl ? decodeURIComponent(callBackUrl) : DEFAULT_AUTH_REDIRECT,
+            callbackUrl: sanitizeCallbackUrl(callBackUrl, DEFAULT_AUTH_REDIRECT),
         });
     };
 

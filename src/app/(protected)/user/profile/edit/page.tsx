@@ -1,9 +1,9 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 import Image from 'next/image';
-import { redirect } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useSession } from 'next-auth/react';
@@ -22,8 +22,11 @@ import { profileSchema } from '@/lib/schema/user.validations';
 type ProfileFormData = z.infer<typeof profileSchema>;
 
 const Page = () => {
-    const { data: session, update } = useSession();
-    const [previewImage, setPreviewImage] = useState<string | null>(session?.user?.image || null);
+    const router = useRouter();
+    const { data: session, status, update } = useSession();
+    const [previewImage, setPreviewImage] = useState<string | null>(null);
+    const fileInputRef = useRef<HTMLInputElement>(null);
+    const blobUrlRef = useRef<string | null>(null);
 
     const {
         register,
@@ -36,19 +39,41 @@ const Page = () => {
     });
 
     useEffect(() => {
-        if (session?.user?.provider !== 'credentials') redirect(APP_ROUTES.USER.PROFILE);
-        if (session?.user) {
-            setValue('name', session.user.name || '');
-            setValue('email', session.user.email || '');
+        if (status !== 'authenticated') return;
+        if (session?.user?.provider !== 'credentials') {
+            router.replace(APP_ROUTES.USER.PROFILE);
+            return;
         }
-    }, [session, setValue]);
+        setValue('name', session.user?.name || '');
+        setValue('email', session.user?.email || '');
+        setPreviewImage((prev) => prev ?? session.user?.image ?? null);
+    }, [session, status, setValue, router]);
+
+    useEffect(() => {
+        return () => {
+            if (blobUrlRef.current) URL.revokeObjectURL(blobUrlRef.current);
+        };
+    }, []);
 
     const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files?.[0];
         if (file) {
+            if (blobUrlRef.current) URL.revokeObjectURL(blobUrlRef.current);
+            const nextUrl = URL.createObjectURL(file);
+            blobUrlRef.current = nextUrl;
             setValue('image', file);
-            setPreviewImage(URL.createObjectURL(file));
+            setPreviewImage(nextUrl);
         }
+    };
+
+    const handleRemoveImage = () => {
+        if (blobUrlRef.current) {
+            URL.revokeObjectURL(blobUrlRef.current);
+            blobUrlRef.current = null;
+        }
+        setValue('image', undefined);
+        if (fileInputRef.current) fileInputRef.current.value = '';
+        setPreviewImage(session?.user?.image || null);
     };
 
     const onSubmit = async (data: ProfileFormData) => {
@@ -120,9 +145,10 @@ const Page = () => {
                             <input
                                 id="email"
                                 type="email"
+                                readOnly
                                 {...register('email')}
                                 placeholder="Enter your email"
-                                className="form-field"
+                                className="form-field cursor-not-allowed opacity-70"
                                 data-invalid={!!errors.email}
                                 aria-invalid={!!errors.email}
                             />
@@ -145,12 +171,12 @@ const Page = () => {
                                 <button
                                     type="button"
                                     className="text-danger text-sm hover:underline"
-                                    onClick={() => setPreviewImage(session?.user?.image || null)}>
+                                    onClick={handleRemoveImage}>
                                     Remove
                                 </button>
                             </div>
                         )}
-                        <input type="file" onChange={handleImageChange} className="form-field" />
+                        <input ref={fileInputRef} type="file" accept="image/*" onChange={handleImageChange} className="form-field" />
                         <ErrorText text={errors.image?.message} />
                     </div>
 

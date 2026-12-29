@@ -32,14 +32,8 @@ const InstallPWAButton = ({ className }: { className?: string }) => {
         if (!deferredPrompt || !(deferredPrompt as BeforeInstallPromptEvent).prompt) return;
 
         const promptEvent = deferredPrompt as BeforeInstallPromptEvent;
-        promptEvent.prompt();
-
-        const choiceResult = await promptEvent.userChoice;
-        if (choiceResult.outcome === 'accepted') {
-            console.log('PWA setup accepted');
-        } else {
-            console.log('PWA setup dismissed');
-        }
+        await promptEvent.prompt();
+        await promptEvent.userChoice;
 
         setDeferredPrompt(null);
         setIsVisible(false);

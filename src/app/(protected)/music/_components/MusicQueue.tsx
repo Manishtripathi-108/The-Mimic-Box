@@ -1,6 +1,6 @@
 'use client';
 
-import { memo, useCallback, useRef, useState } from 'react';
+import { memo, useCallback, useId, useRef, useState } from 'react';
 
 import Image from 'next/image';
 
@@ -10,6 +10,7 @@ import MusicTrackPlayBtn from '@/app/(protected)/music/_components/MusicTrackPla
 import { Button } from '@/components/ui/Button';
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import Icon from '@/components/ui/Icon';
+import { IMAGE_FALLBACKS } from '@/constants/common.constants';
 import { useAudioPlayerContext } from '@/contexts/AudioPlayer.context';
 import { useClickOutside } from '@/hooks/useClickOutside';
 import cn from '@/lib/utils/cn';
@@ -19,6 +20,8 @@ const ITEMS_PER_BATCH = 30;
 const MusicQueue = ({ className, onClose }: { className?: string; onClose?: () => void }) => {
     const { clearQueue, playbackContext, currentTrack, queue } = useAudioPlayerContext();
     const [visibleCount, setVisibleCount] = useState(ITEMS_PER_BATCH);
+    const [scrollRoot, setScrollRoot] = useState<HTMLDivElement | null>(null);
+    const headingId = useId();
     const total = queue?.length || 0;
 
     const cardRef = useRef<HTMLDivElement>(null);
@@ -31,18 +34,15 @@ const MusicQueue = ({ className, onClose }: { className?: string; onClose?: () =
         if (visibleCount < total) setVisibleCount((prev) => Math.min(prev + ITEMS_PER_BATCH, total));
     }, [total, visibleCount]);
 
-    const rootRef = useRef<HTMLDivElement>(null);
-
     return (
         <Card
             ref={cardRef}
-            id="queue-popover"
             role="dialog"
-            aria-labelledby="queue-heading"
+            aria-labelledby={headingId}
             aria-modal="false"
             className={cn('absolute inset-auto z-50 gap-0', className)}>
             <CardHeader className="shadow-raised-xs flex items-center justify-between px-4 py-3">
-                <CardTitle id="queue-heading" className="font-alegreya tracking-wide">
+                <CardTitle id={headingId} className="font-alegreya tracking-wide">
                     Music Queue
                 </CardTitle>
                 <CardAction className="flex items-center gap-2">
@@ -58,16 +58,16 @@ const MusicQueue = ({ className, onClose }: { className?: string; onClose?: () =
                     <p className="text-text-secondary text-center text-sm">Your music queue is empty. Start playing some tracks to see them here!</p>
                 </CardContent>
             ) : (
-                <CardContent id="queue-content" ref={rootRef} className="sm:scrollbar-thin h-full flex-1 space-y-2 overflow-y-auto p-4">
+                <CardContent ref={setScrollRoot} className="sm:scrollbar-thin h-full flex-1 space-y-2 overflow-y-auto p-4">
                     {queue.slice(0, visibleCount).map((track) => (
                         <div
                             key={track.id}
                             className="from-secondary to-tertiary text-text-secondary shadow-floating-xs flex items-center gap-2 rounded-xl bg-linear-120 p-2 transition-transform hover:scale-101">
-                            <MusicTrackPlayBtn id={track.id} context={playbackContext!} />
+                            {playbackContext && <MusicTrackPlayBtn id={track.id} context={playbackContext} />}
 
                             <div className="flex items-center gap-3 overflow-hidden">
                                 <Image
-                                    src={track.covers?.[0]?.url || '/fallback-cover.jpg'}
+                                    src={track.covers?.[0]?.url || IMAGE_FALLBACKS.AUDIO_COVER}
                                     alt={`Album cover for ${track.title || 'Unknown Title'}`}
                                     width={40}
                                     height={40}
@@ -95,9 +95,8 @@ const MusicQueue = ({ className, onClose }: { className?: string; onClose?: () =
                                 if (inView) loadMoreItems();
                             }}
                             threshold={0.5}
-                            root={rootRef.current}
+                            root={scrollRoot}
                             role="status"
-                            id="loading-more-queue-tracks"
                             aria-live="polite"
                             className="text-text-secondary flex items-center justify-center gap-2 py-2 text-center text-sm">
                             <Icon icon="loading" className="text-accent size-8" />

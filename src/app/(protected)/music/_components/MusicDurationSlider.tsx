@@ -26,7 +26,7 @@ const MusicDurationSlider = ({ className }: { className: string }) => {
         }
 
         // Update buffered bar
-        if (bufferedEndRef.current && audio.buffered.length > 0) {
+        if (bufferedEndRef.current && audio.buffered.length > 0 && audio.duration > 0) {
             const bufferedEnd = audio.buffered.end(audio.buffered.length - 1);
             bufferedEndRef.current.style.width = `${(bufferedEnd / audio.duration) * 100}%`;
         }

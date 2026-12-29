@@ -26,13 +26,13 @@ export const generateMetadata = async ({ params }: { params: Promise<{ id: strin
         description: playlist.description,
         keywords: ['Music', 'Playlist', 'Music', 'Mimic', 'Metadata', playlist.name],
         openGraph: {
-            images: [{ url: playlist.image[2].url }],
+            images: playlist.image?.[2]?.url ? [{ url: playlist.image[2].url }] : undefined,
         },
         twitter: {
             card: 'summary_large_image',
             title: playlist.name,
             description: `View details of the playlist "${playlist.name}".`,
-            images: [playlist.image[2].url],
+            images: playlist.image?.[2]?.url ? [playlist.image[2].url] : undefined,
         },
     };
 };
@@ -68,11 +68,11 @@ const Page = async ({ params }: { params: Promise<{ id: string }> }) => {
                             link: APP_ROUTES.MUSIC.JS.ARTISTS(artist.id),
                         }))}
                         album={
-                            id in t.album
+                            t.album && 'id' in t.album && t.album.id
                                 ? {
-                                      id: t.album.id!,
-                                      name: t.album.name!,
-                                      link: APP_ROUTES.MUSIC.JS.ALBUMS(t.album.id!),
+                                      id: t.album.id,
+                                      name: t.album.name || 'Unknown Album',
+                                      link: APP_ROUTES.MUSIC.JS.ALBUMS(t.album.id),
                                   }
                                 : undefined
                         }

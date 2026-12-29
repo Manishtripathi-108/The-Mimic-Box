@@ -28,8 +28,9 @@ export const ConnectAccount = ({
     const { isPending, makeApiCall } = useSafeApiCall<{ provider: LinkedAccountProvider }, string>();
 
     const handleConnect = async () => {
+        const targetCallback = encodeURIComponent(callBackUrl || pathName);
         await makeApiCall({
-            url: `${API_ROUTES[`AUTH_LA_${account.toUpperCase()}_ROOT` as keyof typeof API_ROUTES]}?callbackUrl=${callBackUrl || pathName}`,
+            url: `${API_ROUTES[`AUTH_LA_${account.toUpperCase()}_ROOT` as keyof typeof API_ROUTES]}?callbackUrl=${targetCallback}`,
             data: { provider: account },
             onStart() {
                 localStorage.setItem('callbackUrl', callBackUrl || pathName);
@@ -44,7 +45,7 @@ export const ConnectAccount = ({
     };
 
     return (
-        <button onClick={handleConnect} className={cn(className)}>
+        <button type="button" disabled={isPending} onClick={handleConnect} className={cn(className)}>
             {isPending ? 'Connecting...' : children || `Connect ${account}`}
         </button>
     );

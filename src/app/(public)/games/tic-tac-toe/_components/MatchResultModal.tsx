@@ -2,12 +2,16 @@
 
 import React, { useEffect, useRef } from 'react';
 
+import { useRouter } from 'next/navigation';
+
 import { motion } from 'motion/react';
 
 import { useTicTacToeContext } from '@/app/(public)/games/tic-tac-toe/_lib/TicTacToeContext';
 import { Button } from '@/components/ui/Button';
+import APP_ROUTES from '@/constants/routes/app.routes';
 
 const MatchResultModal = ({ status }: { status: string }) => {
+    const router = useRouter();
     const playRef = useRef<HTMLButtonElement>(null);
     const { resetBoard } = useTicTacToeContext();
     useEffect(() => playRef.current?.focus(), []);
@@ -28,7 +32,7 @@ const MatchResultModal = ({ status }: { status: string }) => {
                 <Button ref={playRef} onClick={resetBoard} tabIndex={0}>
                     Play Again
                 </Button>
-                <Button variant="danger" onClick={() => alert('Thanks for playing!')} tabIndex={1}>
+                <Button variant="danger" onClick={() => router.push(APP_ROUTES.GAMES.TIC_TAC_TOE.ROOT)} tabIndex={1}>
                     Exit
                 </Button>
             </div>

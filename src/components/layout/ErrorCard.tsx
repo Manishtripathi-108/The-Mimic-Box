@@ -16,7 +16,9 @@ const ErrorCard = ({
     error?: Error & { digest?: string };
     children?: React.ReactNode;
 }) => {
-    useEffect(() => console.error(error), [error]);
+    useEffect(() => {
+        if (error) console.error(error);
+    }, [error]);
 
     return (
         <section className="bg-primary h-calc-full-height grid place-items-center rounded-lg p-2 text-center sm:p-6">
