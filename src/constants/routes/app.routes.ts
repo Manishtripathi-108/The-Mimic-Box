@@ -40,7 +40,6 @@ const APP_ROUTES = {
     AUDIO: {
         TAGS_EDITOR: '/audio/tags-editor',
         CONVERTER: '/audio/converter',
-        SEARCH_LYRICS: '/audio/search-lyrics',
     },
 
     ANILIST: {
@@ -67,6 +66,7 @@ const APP_ROUTES = {
     IMPORT_ANIME_MANGA: '/import/anime-manga',
 
     MUSIC: {
+        LYRICS: '/music/lyrics',
         DASHBOARD: '/music/dashboard',
         SEARCH: (query: string = ''): string => {
             const trimmedQuery = query.trim();

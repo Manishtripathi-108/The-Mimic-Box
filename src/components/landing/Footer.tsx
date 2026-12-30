@@ -6,13 +6,13 @@ import APP_ROUTES from '@/constants/routes/app.routes';
 const footerLinks = {
     product: [
         { name: 'Music', href: APP_ROUTES.MUSIC.DASHBOARD },
+        { name: 'Lyrics', href: APP_ROUTES.MUSIC.LYRICS },
         { name: 'AniList', href: APP_ROUTES.ANILIST.USER.ANIME },
         { name: 'Games', href: APP_ROUTES.GAMES.TIC_TAC_TOE.ROOT },
         { name: 'Audio Tools', href: APP_ROUTES.AUDIO.CONVERTER },
     ],
     resources: [
         { name: 'Tune Sync', href: APP_ROUTES.TUNE_SYNC.REMOVE_DUPLICATES.ROOT },
-        { name: 'Search Lyrics', href: APP_ROUTES.AUDIO.SEARCH_LYRICS },
         { name: 'Tags Editor', href: APP_ROUTES.AUDIO.TAGS_EDITOR },
     ],
     account: [

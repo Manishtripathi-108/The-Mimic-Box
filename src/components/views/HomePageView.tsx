@@ -76,9 +76,9 @@ const trendingItems = [
         icon: 'game' as const,
     },
     {
-        title: 'Lyrics Search',
-        subtitle: 'Find any song lyrics',
-        href: APP_ROUTES.AUDIO.SEARCH_LYRICS,
+        title: 'Lyrics',
+        subtitle: 'Search or sync lyrics',
+        href: APP_ROUTES.MUSIC.LYRICS,
         image: {
             src: '/images/lyrics_search.png',
             alt: 'Lyrics search placeholder showing musical notes and text lines representing song lyrics',

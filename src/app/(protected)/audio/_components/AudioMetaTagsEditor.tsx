@@ -9,7 +9,7 @@ import { Controller, useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
 
 import { handleEditMetaTags } from '@/actions/audio.actions';
-import SearchLyrics from '@/app/(protected)/audio/_components/SearchLyrics';
+import SearchLyrics from '@/app/(protected)/(tools)/music/lyrics/SearchLyrics';
 import { Button } from '@/components/ui/Button';
 import CardContainer from '@/components/ui/CardContainer';
 import Modal, { closeModal, openModal } from '@/components/ui/Modals';

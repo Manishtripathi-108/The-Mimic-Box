@@ -1,21 +1,7 @@
-import { Metadata } from 'next';
+import { redirect } from 'next/navigation';
 
-import SearchLyrics from '@/app/(protected)/audio/_components/SearchLyrics';
-import CardContainer from '@/components/ui/CardContainer';
+import APP_ROUTES from '@/constants/routes/app.routes';
 
-export const metadata: Metadata = {
-    title: 'Search Lyrics',
-    description: 'Search and find lyrics for your favorite songs easily.',
-};
-
-const Page = () => {
-    return (
-        <main className="min-h-calc-full-height flex items-center justify-center p-2">
-            <CardContainer contentClassName="p-0" className="w-full max-w-3xl">
-                <SearchLyrics />
-            </CardContainer>
-        </main>
-    );
-};
-
-export default Page;
+export default function LegacyLyricsPage() {
+    redirect(APP_ROUTES.MUSIC.LYRICS);
+}

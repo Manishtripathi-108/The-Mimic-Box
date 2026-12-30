@@ -1,11 +1,9 @@
 'use client';
 
-import { useState } from 'react';
-
 import Image from 'next/image';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 
-import { AnimatePresence, motion } from 'motion/react';
 import { useSession } from 'next-auth/react';
 
 import { Button } from '@/components/ui/Button';
@@ -18,20 +16,8 @@ import { T_IconType } from '@/lib/types/client.types';
 type T_Sidebar = {
     title: string;
     icon: T_IconType;
-    children?: PropChild[];
-    badge?: number;
+    children?: { name: string; link: string }[];
     link?: string;
-};
-
-type PropChild = {
-    name: string;
-    link?: string;
-    children?: ChildChild[];
-};
-
-type ChildChild = {
-    name: string;
-    link: string;
 };
 
 const sidebarMenuItems: T_Sidebar[] = [
@@ -49,13 +35,8 @@ const sidebarMenuItems: T_Sidebar[] = [
         title: 'Games',
         icon: 'game',
         children: [
-            {
-                name: 'Tic Tac Toe',
-                children: [
-                    { name: 'Classic', link: APP_ROUTES.GAMES.TIC_TAC_TOE.CLASSIC },
-                    { name: 'Ultimate', link: APP_ROUTES.GAMES.TIC_TAC_TOE.ULTIMATE },
-                ],
-            },
+            { name: 'Classic Tic Tac Toe', link: APP_ROUTES.GAMES.TIC_TAC_TOE.CLASSIC },
+            { name: 'Ultimate Tic Tac Toe', link: APP_ROUTES.GAMES.TIC_TAC_TOE.ULTIMATE },
             // { name: 'Ludo', link: '/games/ludo' },
         ],
     },
@@ -65,21 +46,21 @@ const sidebarMenuItems: T_Sidebar[] = [
         children: [
             { name: 'Converter', link: APP_ROUTES.AUDIO.CONVERTER },
             { name: 'Tags Editor', link: APP_ROUTES.AUDIO.TAGS_EDITOR },
-            { name: 'Search Lyrics', link: APP_ROUTES.AUDIO.SEARCH_LYRICS },
         ],
     },
     {
         title: 'Music',
         icon: 'spotify',
         children: [
+            { name: 'Lyrics', link: APP_ROUTES.MUSIC.LYRICS },
             { name: 'Dashboard', link: APP_ROUTES.MUSIC.DASHBOARD },
             { name: 'Playlists', link: APP_ROUTES.MUSIC.PLAYLISTS },
         ],
     },
     {
-        title: 'Tune Sync',
+        title: 'Remove Duplicates',
         icon: 'settings',
-        children: [{ name: 'Remove Duplicates', link: APP_ROUTES.TUNE_SYNC.REMOVE_DUPLICATES.ROOT }],
+        link: APP_ROUTES.TUNE_SYNC.REMOVE_DUPLICATES.ROOT,
     },
 
     {
@@ -91,21 +72,13 @@ const sidebarMenuItems: T_Sidebar[] = [
 ];
 
 const Sidebar = () => {
-    const [openMenus, setOpenMenus] = useState<Record<string, boolean>>({});
+    const pathname = usePathname();
     const { data: session } = useSession();
 
     // Close sidebar
     const closeSidebar = () => {
         const sidebar = document.getElementById('sidebar') as HTMLDialogElement;
         sidebar?.close();
-        setOpenMenus({});
-    };
-
-    const toggleMenu = (index: string) => {
-        setOpenMenus((prev) => ({
-            ...prev,
-            [index]: !prev[index],
-        }));
     };
 
     return (
@@ -139,89 +112,31 @@ const Sidebar = () => {
 
             {/* Navigation Section */}
             <nav className="overflow-y-auto px-4 py-2">
-                {sidebarMenuItems.map((item, index) => (
-                    <div key={index} className="group mb-1">
+                {sidebarMenuItems.map((item) => (
+                    <div key={item.title} className="mb-2">
                         {item.link ? (
-                            <Link
-                                href={item.link}
-                                className="hover:bg-secondary text-text-secondary hover:text-text-primary flex items-center gap-2 rounded-lg p-2.5 transition"
-                                onClick={() => closeSidebar()}>
-                                <Icon icon={item.icon as T_IconType} className="size-5" />
-                                <span className="flex-1">{item.title}</span>
-                                {item.badge && <span className="bg-danger ml-2 rounded-full px-2 py-1 text-xs text-white">{item.badge}</span>}
+                            <Link href={item.link} onClick={closeSidebar} className="hover:bg-secondary flex items-center gap-2 rounded-lg p-2.5">
+                                <Icon icon={item.icon} className="size-5" />
+                                {item.title}
                             </Link>
                         ) : (
-                            <button
-                                type="button"
-                                onClick={() => toggleMenu(`${index}`)}
-                                className="hover:bg-secondary text-text-secondary hover:text-text-primary flex w-full items-center justify-between rounded-lg p-2.5 transition"
-                                aria-expanded={openMenus[index]}>
-                                <div className="flex items-center gap-2">
-                                    <Icon icon={item.icon as T_IconType} className="size-5" />
-                                    <span className="flex-1">{item.title}</span>
+                            <>
+                                <div className="text-text-secondary flex items-center gap-2 px-2.5 pt-3 pb-1 text-sm font-semibold">
+                                    <Icon icon={item.icon} className="size-4" />
+                                    {item.title}
                                 </div>
-                                {item.children && (
-                                    <Icon icon="down" className={`size-5 transition-transform ${openMenus[index] ? 'rotate-180' : ''}`} />
-                                )}
-                            </button>
+                                {item.children?.map((child) => (
+                                    <Link
+                                        key={child.link}
+                                        href={child.link}
+                                        aria-current={pathname === child.link ? 'page' : undefined}
+                                        className="hover:bg-secondary aria-[current=page]:bg-secondary aria-[current=page]:text-highlight block rounded-lg py-2 pl-9 text-sm"
+                                        onClick={closeSidebar}>
+                                        {child.name}
+                                    </Link>
+                                ))}
+                            </>
                         )}
-
-                        {/* Animated Child Menu */}
-                        <AnimatePresence>
-                            {item.children && openMenus[index] && (
-                                <motion.div
-                                    initial={{ height: 0, opacity: 0 }}
-                                    animate={{ height: 'auto', opacity: 1 }}
-                                    exit={{ height: 0, opacity: 0 }}
-                                    className="pl-6">
-                                    {item.children.map((child, idx) => (
-                                        <div key={idx}>
-                                            {child.link ? (
-                                                <Link
-                                                    href={child.link}
-                                                    className="hover:bg-secondary text-text-secondary hover:text-text-primary block rounded-lg p-2 text-sm transition"
-                                                    onClick={() => closeSidebar()}>
-                                                    {child.name}
-                                                </Link>
-                                            ) : (
-                                                <button
-                                                    type="button"
-                                                    onClick={() => toggleMenu(`${index}-${idx}`)}
-                                                    className="hover:bg-secondary text-text-secondary hover:text-text-primary flex w-full items-center justify-between rounded-lg p-2 text-sm transition">
-                                                    <span className="flex-1 text-left">{child.name}</span>
-                                                    {child.children && (
-                                                        <Icon
-                                                            icon="down"
-                                                            className={`size-5 transition-transform ${openMenus[`${index}-${idx}`] ? 'rotate-180' : ''}`}
-                                                        />
-                                                    )}
-                                                </button>
-                                            )}
-
-                                            <AnimatePresence>
-                                                {child.children && openMenus[`${index}-${idx}`] && (
-                                                    <motion.div
-                                                        initial={{ height: 0, opacity: 0 }}
-                                                        animate={{ height: 'auto', opacity: 1 }}
-                                                        exit={{ height: 0, opacity: 0 }}
-                                                        className="pl-6">
-                                                        {child.children.map((subChild, i) => (
-                                                            <Link
-                                                                key={i}
-                                                                href={subChild.link}
-                                                                className="hover:bg-secondary text-text-secondary hover:text-text-primary block rounded-lg p-2 text-sm transition"
-                                                                onClick={() => closeSidebar()}>
-                                                                {subChild.name}
-                                                            </Link>
-                                                        ))}
-                                                    </motion.div>
-                                                )}
-                                            </AnimatePresence>
-                                        </div>
-                                    ))}
-                                </motion.div>
-                            )}
-                        </AnimatePresence>
                     </div>
                 ))}
 
