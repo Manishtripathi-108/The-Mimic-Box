@@ -33,7 +33,7 @@ const Footer = () => {
                     <div className="sm:col-span-2 lg:col-span-1">
                         <Link href="/" className="text-text-primary inline-flex items-center gap-2">
                             <Icon icon="appLogo" className="size-10" />
-                            <span className="font-alegreya text-xl font-bold">Mimic Box</span>
+                            <span className="font-alegreya text-xl font-bold">Songsmith</span>
                         </Link>
                         <p className="text-text-secondary mt-4 max-w-xs text-sm leading-relaxed">
                             Your ultimate entertainment hub for music streaming, anime tracking, gaming, and media tools.
@@ -85,10 +85,10 @@ const Footer = () => {
 
                 {/* Bottom Bar */}
                 <div className="border-border mt-12 flex flex-col items-center justify-between gap-4 border-t pt-8 sm:flex-row">
-                    <p className="text-text-secondary text-sm">© {currentYear} Mimic Box. All rights reserved.</p>
+                    <p className="text-text-secondary text-sm">© {currentYear} Songsmith. All rights reserved.</p>
                     <div className="flex items-center gap-4">
                         <Link
-                            href="https://github.com/Manishtripathi-108/The-Mimic-Box"
+                            href="https://github.com/Manishtripathi-108/songsmith"
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-text-secondary hover:text-highlight transition-colors"

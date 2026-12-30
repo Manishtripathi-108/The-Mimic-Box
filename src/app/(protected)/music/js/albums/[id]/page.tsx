@@ -18,7 +18,7 @@ export const generateMetadata = async ({ params }: { params: Promise<{ id: strin
         return {
             title: 'Album Not Found',
             description: 'The requested album could not be found.',
-            keywords: ['Album', 'Music', 'Mimic', 'Metadata', 'Not Found'],
+            keywords: ['Album', 'Music', 'Songsmith', 'Metadata', 'Not Found'],
         };
     }
 
@@ -28,7 +28,7 @@ export const generateMetadata = async ({ params }: { params: Promise<{ id: strin
     return {
         title: album.name,
         description: `View details of the album "${album.name}" by ${artistNames.join(', ')}.`,
-        keywords: ['Music', 'Album', 'Music', 'Mimic', 'Metadata', album.name, ...artistNames],
+        keywords: ['Music', 'Album', 'Music', 'Songsmith', 'Metadata', album.name, ...artistNames],
         openGraph: {
             images: [{ url: album.image?.[2]?.url }],
         },

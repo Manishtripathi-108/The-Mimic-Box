@@ -64,9 +64,9 @@ const Header = () => {
                 />
 
                 <div className="flex w-full items-center justify-center">
-                    <Link href="/" className="text-text-primary ml-5 flex items-center gap-2">
-                        <p className="sr-only">Go to Home</p>
+                    <Link href="/" aria-label="Songsmith home" className="text-text-primary ml-5 flex items-center gap-2">
                         <Icon icon="appLogo" className="size-8" />
+                        <span className="font-alegreya hidden text-xl font-bold sm:inline">Songsmith</span>
                     </Link>
                 </div>
 

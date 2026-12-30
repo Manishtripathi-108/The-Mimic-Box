@@ -61,7 +61,7 @@ const VerifyEmail = ({ type }: { type: 'verify' | 'change' }) => {
                     <div className="shadow-floating-xs flex size-12 items-center justify-center rounded-full border">
                         <Icon icon="appLogo" className="size-6" />
                     </div>
-                    <h2 className="text-lg font-semibold">The Mimic Box</h2>
+                    <h2 className="text-lg font-semibold">Songsmith</h2>
                 </header>
 
                 {!hasError() ? (

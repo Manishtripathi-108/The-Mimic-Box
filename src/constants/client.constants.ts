@@ -277,7 +277,7 @@ export const META_TAGS: T_AudioMetaTagsRecords = {
     },
     url: {
         className: 'order-23 col-span-1',
-        placeholder: 'e.g. https://themimicbox.com',
+        placeholder: 'e.g. https://example.com',
     },
 };
 

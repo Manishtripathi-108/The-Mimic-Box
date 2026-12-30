@@ -28,7 +28,7 @@ export default auth((req) => {
 
     // bot detection — allow bots for SEO/social previews
     const isBot = BOT_REGEX.test(userAgent);
-    const isSitemapOrRobots = pathname === '/robots.txt' || pathname.startsWith('/mimic-sitemap');
+    const isSitemapOrRobots = pathname === '/robots.txt' || pathname.startsWith('/songsmith-sitemap');
 
     if (ENABLE_LOGGING) {
         console.log('------------------------------------------------------');

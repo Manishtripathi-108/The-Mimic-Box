@@ -31,7 +31,7 @@ type UseTitleOptions = {
  * Set the document title reactively and optionally restore old title on unmount.
  */
 export function useDocumentTitle(title: string, options: UseTitleOptions = {}): void {
-    const { restoreOnUnmount = false, appNamePosition = 'append', appName = process.env.NEXT_PUBLIC_APP_NAME, separator = ' | ' } = options;
+    const { restoreOnUnmount = false, appNamePosition = 'append', appName = process.env.NEXT_PUBLIC_APP_NAME || 'Songsmith', separator = ' | ' } = options;
 
     const previousTitleRef = useRef<string | null>(null);
 

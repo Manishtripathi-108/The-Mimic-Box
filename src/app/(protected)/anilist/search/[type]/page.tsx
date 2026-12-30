@@ -17,7 +17,7 @@ export const generateMetadata = async ({ params }: { params: Promise<{ type: 'an
     return {
         title: `${title} - Anilist`,
         description: `Browse your ${title} collection from Anilist.`,
-        keywords: [`${title}`, 'Anilist', 'Anime', 'Manga', 'Favorites', 'Anilist Mimic Box'],
+        keywords: [`${title}`, 'Anilist', 'Anime', 'Manga', 'Favorites', 'Anilist Songsmith'],
     };
 };
 

@@ -53,7 +53,7 @@ const UseCasesSection = () => {
                         <span className="text-highlight"> Everyone</span>
                     </h2>
                     <p className="text-text-secondary mx-auto mt-4 max-w-2xl text-lg">
-                        Whether you&apos;re a casual user or power user, Mimic Box adapts to your needs.
+                        Whether you&apos;re a casual user or power user, Songsmith adapts to your needs.
                     </p>
                 </motion.div>
 

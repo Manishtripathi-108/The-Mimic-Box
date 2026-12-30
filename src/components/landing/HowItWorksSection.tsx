@@ -17,7 +17,7 @@ const steps = [
     {
         stepNumber: 2,
         title: 'Connect Your Services',
-        description: 'Link your Spotify, AniList, and other accounts to unlock the full power of Mimic Box.',
+        description: 'Link your Spotify, AniList, and other accounts to unlock the full power of Songsmith.',
         image: {
             src: '/images/connect_services.png',
             alt: 'Step illustration showing account linking interface with Spotify, AniList, and other service icons',

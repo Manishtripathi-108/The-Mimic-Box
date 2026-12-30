@@ -1,122 +1,112 @@
-# The Mimic Box
+# Songsmith
 
-## Overview
+Songsmith is a web app for listening to music, working with audio files, tracking anime and manga, and playing Tic-Tac-Toe. Its **lyrics sync editor** turns a local audio file and a few lines of text into a timed `.lrc` file you can use in a compatible player.
 
-The Mimic Box is a Next.js (App Router) media and gaming hub that blends account-based experiences with streaming services and media utilities. It integrates with Spotify, JioSaavn, and AniList for discovery and syncing, ships with an audio player, supports uploads and processing, and includes a PWA setup with offline-ready assets.
+[GitHub repository](https://github.com/Manishtripathi-108/songsmith)
 
-## Key Features
+## Explore the app
 
-- Auth and account linking with NextAuth
-- Media discovery and sync across Spotify, JioSaavn, and AniList
-- Audio player with media session support
-- File uploads with progress tracking
-- PWA service worker via Serwist
-- Prisma + PostgreSQL data layer
-- Responsive UI and reusable component system
+| Area | What you can do | Where to start |
+| --- | --- | --- |
+| Music | Search JioSaavn for tracks, albums, artists, and playlists. Manage the playback queue and use the mini player while browsing. | `/music/js` |
+| Lyrics | Search LRCLIB by song or artist, narrow results by album and duration, and copy plain or synced lyrics. Create your own timestamps in the Sync editor. | `/music/lyrics` |
+| Audio tools | Convert multiple files, adjust output settings, and edit tags, cover art, and lyrics. | `/audio/converter` and `/audio/tags-editor` |
+| Spotify | Browse personal listening stats and playlists, then review duplicate tracks before removing them. Requires a linked account and enabled Spotify access. | `/music/dashboard` and `/tune-sync/remove-duplicates` |
+| AniList | Browse anime and manga, open title details, and update entries in your linked lists. | `/anilist/search/anime` and `/anilist/search/manga` |
+| Games | Play Classic or Ultimate Tic-Tac-Toe locally. Online matches use Socket.IO. | `/games/tic-tac-toe` |
 
-## Tech Stack
+**Try it without an account:** Open [Classic Tic-Tac-Toe](http://localhost:3000/games/tic-tac-toe/classic) or [Ultimate Tic-Tac-Toe](http://localhost:3000/games/tic-tac-toe/ultimate) once the dev server is running. Music, audio tools, AniList, and online games require sign-in.
 
-- Next.js 16 (App Router)
-- React 19 + TypeScript
-- Tailwind CSS
-- Prisma ORM + PostgreSQL
-- NextAuth (v5 beta)
-- Serwist (PWA)
-- FFmpeg (WASM) for client-side audio processing
-- Socket.IO (real-time)
+### Create a synced lyrics file
 
-## Project Structure
+1. Sign in and open **Music → Lyrics → Sync editor**. You can use the editor without linking Spotify.
+2. Choose an audio file from your device and paste your text, one line per phrase. The editor plays the audio locally.
+3. Start playback and press **Mark line** at the beginning of each phrase. Use **Undo** to redo the last mark.
+4. Once every line has a timestamp, replay the track to follow the highlighted line. Select a timestamped row to seek to that phrase.
+5. Choose **Export .lrc** before leaving the page. The download uses the audio file’s base name and stores each timestamp in `[mm:ss.xx]` format.
 
-- `src/app/` App Router routes, layouts, and metadata
-- `src/components/` Reusable UI and view components
-- `src/actions/` Server actions
-- `src/hooks/` Custom React hooks
-- `src/lib/` Utilities, services, schemas, and styles
-- `src/contexts/` Context providers
-- `src/reducers/` Reducers for complex state
-- `prisma/` Database schema and migrations
-- `public/` Static assets and PWA artifacts
+The [timing editor](src/app/%28protected%29/%28tools%29/music/lyrics/TimingEditor.tsx) reads the browser’s playback clock, rejects duplicate or decreasing timestamps, and builds the download locally. The [search component](src/app/%28protected%29/%28tools%29/music/lyrics/SearchLyrics.tsx) also powers the audio tag editor’s lyrics picker.
 
-## Requirements
+## Run locally
 
-- Node.js 18+
-- npm 9+ (or yarn/pnpm if you prefer)
-- PostgreSQL database
+Use Node.js 22 LTS, npm, and a PostgreSQL database for development. The app uses Next.js 15, React 19, TypeScript, Tailwind CSS, Auth.js, and Prisma.
 
-## Getting Started
+### 1. Configure the environment
 
-1. Create environment file:
-    ```bash
-    copy .env.example .env
-    ```
-2. Fill in required environment variables (at minimum `DATABASE_URL`).
-3. Install dependencies (runs Prisma generate and migrate deploy via `postinstall`):
-    ```bash
-    npm install
-    ```
-4. Start the dev server:
-    ```bash
-    npm run dev
-    ```
-5. Open `http://localhost:3000`.
+From the repository root, copy [.env.example](.env.example) to `.env`. In PowerShell, run:
 
-## Environment Variables
+```powershell
+Copy-Item .env.example .env
+```
 
-Use [.env.example](.env.example) as a template.
+On macOS or Linux, use `cp .env.example .env`. Set the following values before installing dependencies:
 
-| Variable                              | Description                                           |
-| ------------------------------------- | ----------------------------------------------------- |
-| `NEXT_PUBLIC_APP_NAME`                | App display name                                      |
-| `NEXT_PUBLIC_URL`                     | Base URL for the app                                  |
-| `DATABASE_URL`                        | PostgreSQL connection string                          |
-| `AUTH_SECRET`                         | NextAuth secret                                       |
-| `AUTH_GOOGLE_ID`                      | Google OAuth client id                                |
-| `AUTH_GOOGLE_SECRET`                  | Google OAuth client secret                            |
-| `AUTH_GITHUB_ID`                      | GitHub OAuth client id                                |
-| `AUTH_GITHUB_SECRET`                  | GitHub OAuth client secret                            |
-| `AUTH_ANILIST_ID`                     | AniList OAuth client id                               |
-| `AUTH_ANILIST_SECRET`                 | AniList OAuth client secret                           |
-| `AUTH_SPOTIFY_ID`                     | Spotify OAuth client id                               |
-| `AUTH_SPOTIFY_SECRET`                 | Spotify OAuth client secret                           |
-| `AUTH_SPOTIFY_SCOPES`                 | Spotify OAuth scopes                                  |
-| `SPOTIFY_PREMIUM_MEMBER`              | Set `true` if your dev account is Premium             |
-| `SPOTIFY_ENFORCE_PREMIUM_REQUIREMENT` | Enforce Premium requirement gate for Spotify features |
-| `SPOTIFY_SHOW_POLICY_NOTICE`          | Show in-app Spotify policy update banner              |
-| `SPOTIFY_DISABLE_REMOVED_ENDPOINTS`   | Block Spotify endpoints removed in Feb 2026           |
-| `SMTP_USER`                           | SMTP username for email                               |
-| `SMTP_PASS`                           | SMTP password for email                               |
-| `CLOUDINARY_CLOUD_NAME`               | Cloudinary cloud name                                 |
-| `CLOUDINARY_API_KEY`                  | Cloudinary API key                                    |
-| `CLOUDINARY_API_SECRET`               | Cloudinary API secret                                 |
-| `NEXT_PUBLIC_EXTERNAL_AUDIO_BASE_URL` | External base URL for audio assets                    |
+| Variable | Local value |
+| --- | --- |
+| `NEXT_PUBLIC_APP_NAME` | `"Songsmith"` |
+| `NEXT_PUBLIC_URL` | `http://localhost:3000` |
+| `DATABASE_URL` | A connection string for a dedicated development database, such as `postgresql://user:password@localhost:5432/songsmith_dev` |
+| `AUTH_SECRET` | A random secret. Generate one with `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"`. |
 
-## Scripts
+### 2. Install and start
 
-- `npm run dev` Start dev server
-- `npm run build` Production build
-- `npm run start` Run production server
-- `npm run lint` Lint the codebase
-- `npm run format` Format with Prettier
-- `npm run db:generate` Generate Prisma client
-- `npm run db:mig:dev` Create a new migration
-- `npm run db:mig:deploy` Apply migrations
-- `npm run db:mig:reset` Reset database (dev only)
-- `npm run db:push` Push schema to database
-- `npm run db:pull` Pull schema from database
-- `npm run db:seed` Seed database
-- `npm run db:studio` Open Prisma Studio
+**Check the database URL first.** The [postinstall script](package.json) generates the Prisma client and applies pending migrations to the configured database. The database must be reachable during installation.
 
-## PWA Notes
+```sh
+npm ci
+npm run dev
+```
 
-The service worker is built with Serwist and pre-caches key assets, including FFmpeg WASM files located in `public/download/`. The source worker lives at `src/app/sw.ts`, with output emitted to `public/sw.js` at build time.
+Open [localhost:3000](http://localhost:3000). To try signed-in features, configure a sign-in method below. You can manage provider connections at `/user/linked-accounts`.
+
+### 3. Configure the features you use
+
+| Feature | Configuration |
+| --- | --- |
+| Email registration and password reset | Set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, and `SMTP_PASS`. Set `SMTP_FROM` if the verified sender address differs from `SMTP_USER`. Password sign-in requires a verified email address. |
+| Google or GitHub sign-in | Set `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET`, or `AUTH_GITHUB_ID` and `AUTH_GITHUB_SECRET`. Register the matching callback path below. |
+| AniList | Set `AUTH_ANILIST_ID` and `AUTH_ANILIST_SECRET`, then link an AniList account. |
+| Spotify | Set `AUTH_SPOTIFY_ID`, `AUTH_SPOTIFY_SECRET`, and `AUTH_SPOTIFY_SCOPES`. Set `SPOTIFY_PREMIUM_MEMBER=true` if the development account has Premium. |
+| Audio conversion and tags | For the built-in server path, install `ffmpeg` and `ffprobe` on the server’s PATH and set `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET`. To send files to a separate audio service, set `NEXT_PUBLIC_EXTERNAL_AUDIO_BASE_URL` to its base URL. |
+| Online Tic-Tac-Toe | The [Socket.IO client](src/hooks/useSocket.ts) expects a compatible WebSocket server at `NEXT_PUBLIC_URL`. The development script starts Next.js only. |
+
+Use the app’s origin followed by the callback path for each provider. For example, the local Spotify callback is `http://localhost:3000/api/auth-link-account/spotify/callback`.
+
+| Provider | Callback path |
+| --- | --- |
+| Google | `/api/auth/callback/google` |
+| GitHub | `/api/auth/callback/github` |
+| Spotify | `/api/auth-link-account/spotify/callback` |
+| AniList | `/api/auth-link-account/anilist/callback` |
+
+By default, the [Spotify policy](src/lib/config/spotify-policy.config.ts) enforces the Premium check and redirects restricted pages to JioSaavn. See [the route list](src/constants/routes/spotify-blocked.routes.ts) for affected pages. The other switches are `SPOTIFY_ENFORCE_PREMIUM_REQUIREMENT`, `SPOTIFY_SHOW_POLICY_NOTICE`, and `SPOTIFY_DISABLE_REMOVED_ENDPOINTS`.
+
+## Development commands
+
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start the development server. |
+| `npm run lint` | Run the project lint script. |
+| `npx tsc --noEmit` | Check TypeScript without emitting JavaScript. |
+| `npm run build` | Build the app and run the sitemap generator. |
+| `npm start` | Serve the production build. |
+| `npm run db:generate` | Regenerate the Prisma client. |
+| `npm run db:mig:dev -- describe_change` | Create and apply a named development migration. |
+| `npm run db:mig:deploy` | Apply pending migrations. |
+| `npm run db:studio` | Inspect development data in Prisma Studio. |
+
+## Code map
+
+- [Routes](src/app) and [access checks](src/middleware.ts) define public pages, sign-in redirects, and provider restrictions.
+- [Server actions](src/actions) validate requests and call [services](src/lib/services) for external APIs and audio processing.
+- [Contexts](src/contexts) manage shared state such as playback and downloads. [Components](src/components) contain shared controls and page views.
+- [Prisma schema](prisma/schema.prisma) and [migrations](prisma/migrations) describe the PostgreSQL data model.
+- [Next.js configuration](next.config.ts) builds the [Serwist worker](src/app/sw.ts) for production and precaches the FFmpeg assets in [public/download](public/download). The worker is disabled during development.
 
 ## Contributing
 
-1. Fork the repo
-2. Create a feature branch
-3. Commit your changes
-4. Open a pull request against `main`
+Create a feature branch, run the checks relevant to your change, and open a pull request against `main`. For UI changes, include a screenshot and the steps to reproduce the behavior.
 
 ## License
 
-MIT - see [LICENSE](LICENSE).
+[MIT](LICENSE)

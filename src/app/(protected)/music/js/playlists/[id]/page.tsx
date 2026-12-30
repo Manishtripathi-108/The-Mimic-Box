@@ -15,7 +15,7 @@ export const generateMetadata = async ({ params }: { params: Promise<{ id: strin
         return {
             title: 'Playlist Not Found',
             description: 'The requested playlist could not be found.',
-            keywords: ['Playlist', 'Music', 'Mimic', 'Metadata', 'Not Found'],
+            keywords: ['Playlist', 'Music', 'Songsmith', 'Metadata', 'Not Found'],
         };
     }
 
@@ -24,7 +24,7 @@ export const generateMetadata = async ({ params }: { params: Promise<{ id: strin
     return {
         title: playlist.name,
         description: playlist.description,
-        keywords: ['Music', 'Playlist', 'Music', 'Mimic', 'Metadata', playlist.name],
+        keywords: ['Music', 'Playlist', 'Music', 'Songsmith', 'Metadata', playlist.name],
         openGraph: {
             images: playlist.image?.[2]?.url ? [{ url: playlist.image[2].url }] : undefined,
         },

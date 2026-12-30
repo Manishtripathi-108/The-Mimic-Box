@@ -8,8 +8,8 @@ import APP_ROUTES from '@/constants/routes/app.routes';
 
 export const metadata: Metadata = {
     title: 'Your Playlists',
-    description: 'Browse your personal playlists including track counts and covers, powered by Mimic.',
-    keywords: ['Music', 'Playlists', 'Music', 'User Playlists', 'Mimic', 'Music Library'],
+    description: 'Browse your personal playlists including track counts and covers, powered by Songsmith.',
+    keywords: ['Music', 'Playlists', 'Music', 'User Playlists', 'Songsmith', 'Music Library'],
 };
 
 const Page = async () => {

@@ -8,7 +8,7 @@ import Icon from '@/components/ui/Icon';
 export const metadata: Metadata = {
     title: 'Search Music',
     description: 'Search for songs, albums, artists, and playlists with JioSaavn.',
-    keywords: ['Music', 'Search', 'Songs', 'Albums', 'Artists', 'Playlists', 'JioSaavn', 'Mimic Box'],
+    keywords: ['Music', 'Search', 'Songs', 'Albums', 'Artists', 'Playlists', 'JioSaavn', 'Songsmith'],
 };
 
 const Page = () => {

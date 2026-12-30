@@ -109,7 +109,7 @@ const trendingItems = [
 
 const recentActivity = [
     {
-        title: 'Welcome to Mimic Box!',
+        title: 'Welcome to Songsmith!',
         description: 'Start exploring your dashboard',
         time: 'Just now',
         href: APP_ROUTES.ROOT,

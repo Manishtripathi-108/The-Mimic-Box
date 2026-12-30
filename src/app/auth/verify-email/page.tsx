@@ -7,7 +7,7 @@ import Icon from '@/components/ui/Icon';
 
 export const metadata: Metadata = {
     title: 'Verify Your Email',
-    description: 'Verify your email to complete your registration on The Mimic Box.',
+    description: 'Verify your email to complete your registration on Songsmith.',
 };
 
 const Page = () => {

@@ -87,7 +87,7 @@ const RegisterForm = () => {
                             type="email"
                             autoComplete="email"
                             {...register('email')}
-                            placeholder="ie. example@themimicbox.com"
+                            placeholder="ie. name@example.com"
                             required
                         />
                     </FormField>

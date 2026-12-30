@@ -5,7 +5,7 @@ import { Body, Button, Container, Head, Heading, Hr, Html, Preview, Tailwind, Te
 import { IMAGE_FALLBACKS } from '@/constants/common.constants';
 import APP_ROUTES from '@/constants/routes/app.routes';
 
-const PUBLIC_URL = process.env.NEXT_PUBLIC_URL || 'https://themimicbox.com';
+const PUBLIC_URL = process.env.NEXT_PUBLIC_URL || 'http://localhost:3000';
 
 interface AuthEmailTemplateProps {
     heading: string;
@@ -16,7 +16,7 @@ interface AuthEmailTemplateProps {
     url: string;
 }
 
-const APP_NAME = process.env.NEXT_PUBLIC_APP_NAME;
+const APP_NAME = process.env.NEXT_PUBLIC_APP_NAME || 'Songsmith';
 
 /**
  * Common reusable email template component.
@@ -35,7 +35,7 @@ const AuthEmailTemplate: React.FC<AuthEmailTemplateProps> = ({ heading, preview,
                         <div className="flex w-full items-center p-4 text-center">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
-                                src={IMAGE_FALLBACKS.APP_LOGO}
+                                src={new URL(IMAGE_FALLBACKS.APP_LOGO, PUBLIC_URL).href}
                                 alt={`${APP_NAME} Logo`}
                                 width={48}
                                 height={48}
@@ -98,7 +98,7 @@ export const generatePasswordResetEmail = (token: string) => (
     <AuthEmailTemplate
         heading="Let’s Get You Back Into Your Account"
         preview="Reset your password to regain access"
-        body="Looks like you’re having trouble signing in to your Mimic Box account. You can reset your password by clicking the button below. If you didn’t try to sign in, you can safely skip this message."
+        body="Looks like you’re having trouble signing in to your Songsmith account. You can reset your password by clicking the button below. If you didn’t try to sign in, you can safely skip this message."
         buttonText="Create New Password"
         footerText="No action is needed if you didn’t request this."
         url={`${PUBLIC_URL}${APP_ROUTES.AUTH.RESET_PASSWORD}?token=${token}`}

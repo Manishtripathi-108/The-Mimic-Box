@@ -8,7 +8,7 @@ import Icon from '@/components/ui/Icon';
 import APP_ROUTES from '@/constants/routes/app.routes';
 
 export const metadata: Metadata = {
-    title: 'Tic-Tac-Toe | Choose Your Game Mode - The Mimic Box',
+    title: 'Tic-Tac-Toe | Choose Your Game Mode - Songsmith',
     description: 'Select your preferred Tic-Tac-Toe mode: Classic, Ultimate, or Online Multiplayer. Enjoy competitive gameplay!',
     keywords: ['Tic Tac Toe Classic', 'Ultimate Tic Tac Toe', 'Multiplayer Tic Tac Toe', 'Local Tic Tac Toe'],
 };

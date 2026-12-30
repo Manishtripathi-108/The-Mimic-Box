@@ -14,7 +14,7 @@ export const generateMetadata = async ({ params }: { params: Promise<{ id: strin
         return {
             title: 'Track Not Found',
             description: 'The requested Spotify track could not be found.',
-            keywords: ['Music', 'Track', 'Music', 'Mimic', 'Metadata', 'Not Found'],
+            keywords: ['Music', 'Track', 'Music', 'Songsmith', 'Metadata', 'Not Found'],
         };
     }
 
@@ -26,7 +26,7 @@ export const generateMetadata = async ({ params }: { params: Promise<{ id: strin
     return {
         title: `${name} by ${artistNames[0]}`,
         description: `Listen to "${name}" by ${artistNames.join(', ')} from the album "${albumName}".`,
-        keywords: ['Music', 'Track', 'Music', 'Mimic', 'Metadata', name, albumName, ...artistNames],
+        keywords: ['Music', 'Track', 'Music', 'Songsmith', 'Metadata', name, albumName, ...artistNames],
         openGraph: {
             images: [{ url: coverImage }],
         },

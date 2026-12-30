@@ -12,7 +12,7 @@ export const generateMetadata = async ({ params }: { params: Promise<{ id: strin
         return {
             title: 'Artist Not Found',
             description: 'The requested Spotify artist could not be found.',
-            keywords: ['Music', 'Artist', 'Music', 'Mimic', 'Metadata', 'Not Found'],
+            keywords: ['Music', 'Artist', 'Music', 'Songsmith', 'Metadata', 'Not Found'],
         };
     }
 
@@ -21,7 +21,7 @@ export const generateMetadata = async ({ params }: { params: Promise<{ id: strin
     return {
         title: artist.name,
         description: `Explore artist profile for ${artist.name} — with ${artist.followers?.total?.toLocaleString()} followers and a popularity score of ${artist.popularity}%.`,
-        keywords: ['Music', 'Artist', 'Music', 'Mimic', 'Metadata', artist.name, ...(artist.genres || [])],
+        keywords: ['Music', 'Artist', 'Music', 'Songsmith', 'Metadata', artist.name, ...(artist.genres || [])],
         openGraph: {
             images: [{ url: artist.images?.[0]?.url }],
         },

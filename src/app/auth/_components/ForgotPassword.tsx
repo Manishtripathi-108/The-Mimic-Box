@@ -54,7 +54,7 @@ const ForgotPasswordForm = () => {
                 <form onSubmit={handleSubmit(onSubmit)} className="p-6">
                     <FormField label="Email" error={errors.email?.message}>
                         <Input
-                            placeholder="ie. example@themimicbox.com"
+                            placeholder="ie. name@example.com"
                             type="email"
                             autoComplete="email"
                             {...register('email', { required: 'Email is required' })}

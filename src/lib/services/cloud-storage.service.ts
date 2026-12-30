@@ -20,7 +20,7 @@ export const uploadToCloud = async ({
     try {
         const uploadOptions: UploadApiOptions = {
             resource_type: type,
-            folder: `mimic-box/${isTemporary ? 'temp/' : ''}${destinationFolder}`,
+            folder: `songsmith/${isTemporary ? 'temp/' : ''}${destinationFolder}`,
         };
 
         if (typeof file === 'string' && !existsSync(file)) {

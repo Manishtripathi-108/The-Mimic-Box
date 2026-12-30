@@ -72,7 +72,7 @@ const LoginInForm = () => {
                     <FormField label="Email" error={errors.email?.message}>
                         <IconInput
                             icon="email"
-                            placeholder="ie. example@themimicbox.com"
+                            placeholder="ie. name@example.com"
                             type="email"
                             autoComplete="email"
                             {...register('email')}

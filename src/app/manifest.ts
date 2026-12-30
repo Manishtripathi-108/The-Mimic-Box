@@ -1,10 +1,10 @@
 import type { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
-    const appName = process.env.NEXT_PUBLIC_APP_NAME;
+    const appName = process.env.NEXT_PUBLIC_APP_NAME || 'Songsmith';
     return {
         name: appName,
-        short_name: 'Mimic Box',
+        short_name: appName,
         start_url: '/',
         theme_color: '#e1102c',
         background_color: '#dfdfdf',

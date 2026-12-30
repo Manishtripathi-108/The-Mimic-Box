@@ -9,7 +9,7 @@ import APP_ROUTES from '@/constants/routes/app.routes';
 
 export const metadata: Metadata = {
     title: 'Linked Accounts',
-    description: 'Manage your linked accounts on The Mimic Box.',
+    description: 'Manage your linked accounts on Songsmith.',
 };
 
 const Page = async () => {

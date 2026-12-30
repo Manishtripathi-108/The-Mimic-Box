@@ -11,7 +11,7 @@ import APP_ROUTES from '@/constants/routes/app.routes';
 
 export const metadata: Metadata = {
     title: 'Profile',
-    description: 'View and manage your profile on The Mimic Box.',
+    description: 'View and manage your profile on Songsmith.',
 };
 
 const Page = async () => {

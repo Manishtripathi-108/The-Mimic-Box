@@ -23,7 +23,7 @@ export const generateMetadata = async ({
     return {
         title: `${title} - Anilist`,
         description: `Browse your ${title} collection from Anilist.`,
-        keywords: [`${title}`, 'Anilist', 'Anime', 'Manga', 'Favorites', 'Anilist Mimic Box'],
+        keywords: [`${title}`, 'Anilist', 'Anime', 'Manga', 'Favorites', 'Anilist Songsmith'],
     };
 };
 

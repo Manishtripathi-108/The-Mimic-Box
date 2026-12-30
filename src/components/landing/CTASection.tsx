@@ -46,7 +46,7 @@ const CTASection = () => {
                     </h2>
 
                     <p className="text-text-secondary mx-auto mt-6 max-w-2xl text-lg">
-                        Join thousands of users who have already made Mimic Box their go-to platform for music, anime, gaming, and more.
+                        Join thousands of users who have already made Songsmith their go-to platform for music, anime, gaming, and more.
                     </p>
 
                     <div className="mt-10 flex flex-col justify-center gap-4 sm:flex-row">

@@ -30,13 +30,11 @@ const HeroSection = () => {
                         transition={{ duration: 0.6 }}
                         className="text-center lg:text-left">
                         <h1 className="text-text-primary font-alegreya text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
-                            Your Ultimate
-                            <span className="text-highlight block">Media & Gaming Hub</span>
+                            <span className="text-highlight">Songsmith</span>
                         </h1>
 
                         <p className="text-text-secondary mt-6 max-w-xl text-lg leading-relaxed sm:text-xl">
-                            Stream music, manage your anime library, play games with friends, and sync your media across platforms — all in one sleek,
-                            modern experience.
+                            Listen to music, sync lyrics to your own audio, and edit track details. Keep up with anime and manga or play a round of Tic-Tac-Toe.
                         </p>
 
                         <div className="mt-10 flex flex-col justify-center gap-4 sm:flex-row lg:justify-start">
@@ -74,7 +72,7 @@ const HeroSection = () => {
                         <div className="shadow-raised-lg relative aspect-[4/3] overflow-hidden rounded-3xl">
                             <Image
                                 src="/images/hero.png"
-                                alt="Hero illustration showing the Mimic Box dashboard with music streaming, anime tracking, and gaming features displayed across multiple device screens"
+                                alt="Hero illustration showing the Songsmith dashboard with music streaming, anime tracking, and gaming features displayed across multiple device screens"
                                 fill
                                 priority
                                 sizes="(max-width: 768px) 100vw, 50vw"

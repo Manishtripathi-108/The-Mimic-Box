@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useState } from 'react';
 
-const OVERLAY_STATE_KEY = '__tmbOverlayStack';
-const OVERLAY_EVENT = 'tmb:overlay-change';
+const OVERLAY_STATE_KEY = '__songsmithOverlayStack';
+const OVERLAY_EVENT = 'songsmith:overlay-change';
 
 // Ref-counted body/html scroll lock so nested overlays keep background scrolling disabled
 // until every locking overlay closes.

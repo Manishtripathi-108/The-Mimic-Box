@@ -53,7 +53,7 @@ const FeaturesSection = () => {
                         <span className="text-highlight block">One Platform</span>
                     </h2>
                     <p className="text-text-secondary mx-auto mt-4 max-w-2xl text-lg">
-                        From music to anime, gaming to productivity — Mimic Box brings all your entertainment and media tools together.
+                        From music to anime, gaming to productivity — Songsmith brings all your entertainment and media tools together.
                     </p>
                 </motion.div>
 
